@@ -1,0 +1,366 @@
+import { Translations } from '../types';
+
+export const es: Translations = {
+  common: {
+    close: 'Cerrar',
+    cancel: 'Cancelar',
+    save: 'Guardar',
+    delete: 'Eliminar',
+    general: 'General',
+    active: 'Activa',
+    paused: 'Pausada',
+    pro: 'PRO',
+    proActive: 'PRO ACTIVO',
+    free: 'GRATIS',
+    all: 'Todas',
+    upgradeToPro: 'Hazte Pro',
+    retry: 'Reintentar',
+  },
+  tabs: {
+    overview: 'Resumen',
+    subscriptions: 'Suscripciones',
+    settings: 'Ajustes',
+  },
+  cycles: {
+    weekly: 'Semanal',
+    monthly: 'Mensual',
+    yearly: 'Anual',
+  },
+  categories: {
+    entertainment: 'Entretenimiento',
+    music: 'Música',
+    cloud: 'Nube',
+    ai: 'IA',
+    shopping: 'Compras y ocio',
+    productivity: 'Productividad',
+    gaming: 'Juegos',
+    general: 'General',
+  },
+  loading: {
+    preparingApp: 'Preparando Nullday...',
+  },
+  home: {
+    brandSubtitle: 'Control de suscripciones y facturas',
+    monthlyTotalLabel: 'Total mensual estimado',
+    activeCount: '{count} activas',
+    yearlyProjection: 'Proyección anual',
+    yearlyProjectionHint: 'Total en 12 meses de suscripciones activas',
+    upcomingTitle: 'Próximos pagos',
+    upcomingWindow: 'Próximos 14 días',
+    emptyTitle: 'Sin pagos próximos',
+    emptySubtitle:
+      'No tienes suscripciones activas que se renueven en los próximos 14 días.',
+    renewalLabel: 'Renovación: {date}',
+    markPaidButton: '✓ Pagado / Siguiente ciclo',
+    markPaidAccessibility: 'Marcar {name} como pagado',
+    badgeToday: 'Hoy',
+    badgeTomorrow: 'Mañana',
+    badgeDaysLeft: 'Faltan {days} días',
+    badgeOverdue: 'Vencido hace {days} días',
+  },
+  subscriptions: {
+    title: 'Suscripciones',
+    recordCount: '{count} guardadas',
+    proUnlimited: 'Nullday Pro · Suscripciones ilimitadas',
+    quotaUsed: '{used} / {limit} suscripciones usadas',
+    removeLimit: 'Quitar límite',
+    searchPlaceholder: 'Buscar por nombre...',
+    clearSearch: 'Borrar búsqueda',
+    editAccessibility: 'Editar suscripción {name}',
+    nextPaymentLabel: 'Próximo pago: {date}',
+    daysFromNow: 'en {days} días',
+    pausedHint: 'Pausada',
+    emptyNoRecordsTitle: 'Aún no hay suscripciones',
+    emptyNoRecordsSubtitle:
+      'Toca el botón + abajo a la derecha para añadir tu primera suscripción.',
+    emptyNoMatchTitle: 'No se encontraron coincidencias',
+    emptyNoMatchSubtitle:
+      'Prueba cambiando la búsqueda o el filtro de categoría.',
+    addAccessibility: 'Añadir nueva suscripción',
+  },
+  form: {
+    addTitle: 'Añadir suscripción',
+    editTitle: 'Editar suscripción',
+    popularServices: 'Servicios populares',
+    nameLabel: 'Nombre de la suscripción',
+    namePlaceholder: 'Ej. Netflix, Spotify, iCloud+',
+    categoryLabel: 'Categoría',
+    categoryPlaceholder: 'Ej. Entretenimiento, Música, Nube',
+    amountLabel: 'Importe y moneda',
+    billingCycleLabel: 'Ciclo de cobro',
+    nextBillingDateLabel: 'Próxima fecha de cobro (YYYY-MM-DD)',
+    openCalendarAccessibility: 'Elegir fecha en el calendario',
+    calendarBadge: 'Calendario',
+    quickToday: 'Hoy',
+    quickNextWeek: '+1 sem.',
+    quickNextMonth: '+1 mes',
+    quickNextYear: '+1 año',
+    remindLabel: 'Recordatorio anticipado',
+    remindDaysBefore: '{days} días antes',
+    accentColorLabel: 'Color de acento',
+    activeSwitchTitle: 'Suscripción activa',
+    activeSwitchSubtitle:
+      'Las suscripciones pausadas se excluyen del total mensual y de los avisos.',
+    saveNew: 'Guardar suscripción',
+    saveChanges: 'Guardar cambios',
+    deleteButton: 'Eliminar suscripción',
+    deleteConfirmTitle: 'Eliminar suscripción',
+    deleteConfirmMessage:
+      '¿Seguro que deseas eliminar "{name}" de forma permanente?',
+    errorNameRequired: 'Introduce el nombre de la suscripción.',
+    errorAmountInvalid: 'Introduce un importe válido mayor que cero.',
+    errorDateInvalid: 'Selecciona una fecha válida (YYYY-MM-DD).',
+  },
+  calendar: {
+    title: 'Elegir fecha de cobro',
+    closeBackdropAccessibility: 'Cerrar calendario',
+    prevYear: 'Año anterior',
+    prevMonth: 'Mes anterior',
+    nextMonth: 'Mes siguiente',
+    nextYear: 'Año siguiente',
+    months: [
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
+    ],
+    monthsShort: [
+      'Ene',
+      'Feb',
+      'Mar',
+      'Abr',
+      'May',
+      'Jun',
+      'Jul',
+      'Ago',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dic',
+    ],
+    weekdaysShort: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+  },
+  paywall: {
+    pill: 'NULLDAY PRO',
+    limitHeadline: 'Límite gratuito {count}/{limit} alcanzado',
+    upgradeHeadline: 'Pásate a Nullday Pro',
+    limitSubheadline:
+      'Actualiza a Pro para gestionar suscripciones ilimitadas y desbloquear todas las herramientas.',
+    upgradeSubheadline:
+      'Sin servidores, privacidad total y control ilimitado en tu dispositivo.',
+    benefits: [
+      {
+        title: 'Suscripciones ilimitadas',
+        detail:
+          'Elimina el límite gratuito de 5 suscripciones y gestiona todos tus pagos recurrentes.',
+      },
+      {
+        title: 'Alertas anticipadas (1, 3 y 7 días)',
+        detail:
+          'Recibe recordatorios locales en tu dispositivo antes de cada renovación.',
+      },
+      {
+        title: 'Desglose por categorías',
+        detail:
+          'Analiza claramente tus gastos de ocio, música, nube y productividad.',
+      },
+    ],
+    loadingTitle: 'Cargando planes...',
+    loadingSubtitle: 'Obteniendo precios actualizados de App Store.',
+    errorTitle: 'No se pudieron cargar los planes',
+    emptyError:
+      'No hay paquetes activos disponibles en este momento. Inténtalo más tarde.',
+    loadErrorFallback:
+      'No se pudieron cargar los planes. Comprueba tu conexión e inténtalo de nuevo.',
+    badgePopular: 'Más popular',
+    badgeOneTime: 'Pago único',
+    badgeSavings: 'Ahorra {percent}%',
+    perYear: '/ año',
+    perMonth: '/ mes',
+    perWeek: '/ sem.',
+    oneTime: 'Pago único',
+    monthlyEquivalent: 'Aprox. {price}/mes',
+    descLifetime: 'Pago único, sin renovación automática.',
+    descYearly: 'Suscripción anual con renovación automática.',
+    descMonthly: 'Suscripción mensual con renovación automática.',
+    disclosureText:
+      'El pago se cargará a tu cuenta de Apple ID al confirmar la compra. Las suscripciones se renuevan automáticamente salvo que se cancelen al menos 24 horas antes del final del periodo actual. El cargo por renovación se realizará dentro de las 24 horas previas al fin del periodo actual. Puedes gestionar o cancelar tus suscripciones en Ajustes de iOS > Apple ID > Suscripciones. El plan de por vida es un pago único sin renovación.',
+    termsLink: 'Condiciones de uso (EULA)',
+    privacyLink: 'Política de privacidad',
+    buyButton: 'Suscribirse',
+    buyWithPrice: 'Continuar · {price}{period}',
+    restoreButton: 'Restaurar compras',
+    restoreNoneFound: 'No se encontró ninguna compra Pro activa para restaurar.',
+    linkErrorTitle: 'No se pudo abrir el enlace',
+    linkErrorUnsupported: 'No se puede abrir {label} en este dispositivo.',
+    linkErrorGeneric: 'Ocurrió un error al abrir {label}.',
+  },
+  settings: {
+    title: 'Ajustes',
+    freePlanTitle: 'Plan gratuito',
+    proPlanSubtitle:
+      'Suscripciones ilimitadas, avisos anticipados y todas las funciones Pro activas.',
+    freePlanSubtitle: '{count} / {limit} espacios gratuitos activos en uso.',
+    upgradeButton: 'Actualizar a Nullday Pro',
+    restoreButton: 'Restaurar compras',
+    manageSubscriptionButton: 'Gestionar suscripción en App Store',
+    manageSubscriptionLabel: 'Gestión de suscripciones de Apple',
+    restoreSuccessTitle: 'Compras restauradas',
+    restoreSuccessMessage: 'Tu acceso a Nullday Pro se ha restaurado con éxito.',
+    restoreFailedTitle: 'Error al restaurar',
+    restoreNoneTitle: 'Sin compras activas',
+    restoreNoneMessage:
+      'No se encontró ninguna compra activa de Nullday Pro en este Apple ID.',
+    notificationsTitle: 'Permiso de notificaciones',
+    notificationsGrantedSubtitle:
+      'Los recordatorios de renovación están listos a las 09:00 hora local.',
+    notificationsNeededSubtitle:
+      'Se requiere permiso de notificaciones para avisos de próximos cobros.',
+    statusOn: 'ACTIVO',
+    statusOff: 'DESACTIVADO',
+    statusPending: 'PENDIENTE',
+    requestPermissionButton: 'Permitir notificaciones',
+    openSettingsButton: 'Abrir ajustes',
+    openSettingsErrorTitle: 'No se pudieron abrir los ajustes',
+    openSettingsErrorMessage:
+      'Activa las notificaciones de Nullday en Ajustes > Notificaciones.',
+    languageCardTitle: 'Idioma',
+    languageCardSubtitle: 'Elige el idioma de visualización de la app',
+    languageRowLabel: 'Idioma de la app',
+    languageModalTitle: 'Seleccionar idioma',
+    languageModalSubtitle: 'El cambio se aplica al instante en toda la app.',
+    legalCardTitle: 'Privacidad y legal',
+    legalCardSubtitle:
+      'Almacenamiento local, condiciones y avisos de datos personales',
+    privacyRowTitle: 'Política de privacidad',
+    privacyRowSubtitle: 'Arquitectura sin servidores y datos en el dispositivo',
+    kvkkRowTitle: 'Aviso de datos / KVKK',
+    kvkkRowSubtitle: 'Información sobre tratamiento local y derechos',
+    termsRowTitle: 'Condiciones de uso (EULA)',
+    termsRowSubtitle: 'Contrato estándar de licencia de Apple',
+    devTitle: 'Herramientas de desarrollo',
+    devSubtitle: 'Probar flujos Pro solo en compilaciones __DEV__',
+    devOverrideLabel: 'Anulación Pro (Debug)',
+    devOverrideHint:
+      'Solo activo en desarrollo; deshabilitado en compilaciones de tienda.',
+    resetTitle: 'Restablecer datos',
+    resetSubtitle:
+      'Borra permanentemente todas las suscripciones locales y los avisos programados.',
+    resetButton: 'Borrar todos los datos',
+    resetArmedButton: 'Toca de nuevo para confirmar',
+    resettingButton: 'Borrando...',
+    resetConfirmTitle: 'Restablecer todos los datos',
+    resetConfirmMessage:
+      'Todas las suscripciones guardadas y los recordatorios se eliminarán para siempre. ¿Continuar?',
+    resetConfirmYes: 'Sí, borrar',
+    footerNote: 'Nullday v1.0 · Sin servidores, 100% privacidad en el dispositivo',
+  },
+  legal: {
+    badge: 'PRIVACIDAD Y LEGAL',
+    privacyTab: 'Privacidad',
+    kvkkTab: 'Datos / KVKK',
+    privacyHeading: 'Política de privacidad',
+    kvkkHeading: 'Aviso de protección de datos y KVKK',
+    privacySummary:
+      'Nullday guarda tus datos solo en tu dispositivo: sin servidores ni rastreo.',
+    kvkkSummary:
+      'Información transparente sobre el almacenamiento local y tus derechos.',
+    lastUpdatedLabel: 'Última actualización: {date}',
+    lastUpdatedDate: '9 de diciembre de 2026',
+    webPrivacyLink: 'Política web',
+    termsLink: 'Condiciones (EULA)',
+    acknowledgeButton: 'Entendido',
+    privacySections: [
+      {
+        title: '1. Sin servidores y almacenamiento local',
+        body: 'Nullday funciona con una arquitectura local-first sin servidores propios. Todos los registros de suscripciones se guardan únicamente en tu dispositivo (AsyncStorage).',
+        bullets: [
+          'Tus nombres de suscripción, importes, ciclos, categorías y recordatorios nunca se envían a servidores externos del desarrollador.',
+          'Tus datos nunca se venden ni se comparten con redes publicitarias o de rastreo.',
+          'No necesitas crear una cuenta ni iniciar sesión.',
+        ],
+      },
+      {
+        title: '2. Notificaciones locales',
+        body: 'Nullday programa notificaciones locales en tu dispositivo 1, 3 o 7 días antes de cada renovación sin enviar datos a servidores remotos.',
+      },
+      {
+        title: '3. Compras dentro de la app y RevenueCat',
+        body: 'Las mejoras a Nullday Pro y la restauración de compras se procesan a través de Apple App Store / StoreKit y la verificación de derechos de RevenueCat.',
+        bullets: [
+          'El desarrollador nunca accede a tu tarjeta ni a tus datos de facturación.',
+          'RevenueCat usa un identificador anónimo únicamente para verificar tu acceso pro_access.',
+        ],
+      },
+      {
+        title: '4. Eliminación y control total',
+        body: 'Puedes borrar todos tus datos locales en cualquier momento desde Ajustes > Borrar todos los datos o desinstalando la aplicación.',
+      },
+      {
+        title: '5. Contacto y descargo',
+        body: 'Nullday es una herramienta informativa de seguimiento personal; no cancela suscripciones automáticamente. Contacto: {email}',
+      },
+    ],
+    kvkkSections: [
+      {
+        title: '1. Alcance del aviso de datos',
+        body: 'Bajo las normativas de protección de datos (incluida la Ley turca n.º 6698 / KVKK), Nullday no almacena tus suscripciones en servidores del desarrollador; todo permanece en tu dispositivo.',
+      },
+      {
+        title: '2. Datos locales y finalidad',
+        body: 'Los datos introducidos voluntariamente se utilizan únicamente en tu dispositivo para calcular totales, mostrar próximos pagos y programar avisos locales.',
+      },
+      {
+        title: '3. Transferencias a terceros',
+        body: 'Tus suscripciones no se transfieren a terceros ni redes publicitarias. Las compras Pro se verifican mediante Apple App Store y RevenueCat según sus políticas.',
+      },
+      {
+        title: '4. Tus derechos y eliminación inmediata',
+        body: 'Tienes control total para consultar, editar o borrar tus datos al instante desde Ajustes. Consultas: {email}.',
+      },
+      {
+        title: '5. Responsabilidad',
+        body: 'Los cálculos dependen de la información introducida por el usuario, quien mantiene el control final sobre sus pagos y cancelaciones.',
+      },
+    ],
+  },
+  notifications: {
+    channelName: 'Recordatorios de suscripciones',
+    reminderTitle: 'Nullday: Próxima renovación de {name}',
+    reminderBody:
+      'Tu suscripción de {name} se renueva en {days} días ({amount} {currency}).',
+  },
+  purchases: {
+    planYearly: 'Pro Anual',
+    planMonthly: 'Pro Mensual',
+    planLifetime: 'Pro de por vida',
+    planDefault: 'Nullday Pro',
+    notConfigured:
+      'El servicio de compras no está configurado en este momento. Inténtalo más tarde.',
+    storeConnectError:
+      'No se pudo conectar con la tienda. Reinicia la app e inténtalo de nuevo.',
+    purchaseNotActive:
+      'Compra completada, pero el acceso Pro aún no figura activo. Prueba "Restaurar compras".',
+    errNetwork:
+      'Sin conexión a internet. Comprueba tu red e inténtalo de nuevo.',
+    errPending:
+      'Tu pago está pendiente de aprobación. Nullday Pro se activará automáticamente.',
+    errAlreadyPurchased:
+      'Ya tienes este plan. Usa "Restaurar compras" para recuperar el acceso.',
+    errNotAllowed:
+      'Las compras integradas parecen estar restringidas en este dispositivo.',
+    errStoreProblem:
+      'App Store no responde en este momento. Inténtalo en unos minutos.',
+    errGeneric: 'No se pudo completar la compra. Inténtalo de nuevo.',
+    restoreConnectError:
+      'No se pudo conectar con la tienda. Comprueba tu conexión a internet.',
+  },
+};

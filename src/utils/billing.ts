@@ -1,3 +1,4 @@
+import { getCurrentLanguage, getIntlLocale } from '../i18n';
 import { BillingCycle, DEFAULT_CURRENCY } from '../types/subscription';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -172,15 +173,17 @@ export function getMonthlyEquivalent(
  */
 export function formatCurrency(
   amount: number,
-  currency: string = DEFAULT_CURRENCY
+  currency: string = DEFAULT_CURRENCY,
+  locale?: string
 ): string {
   const safeAmount = Number.isFinite(amount) ? amount : 0;
   const isNegative = safeAmount < 0;
   const absAmount = Math.abs(safeAmount);
+  const resolvedLocale = locale ?? getIntlLocale(getCurrentLanguage());
 
   let formattedNumber: string;
   try {
-    formattedNumber = new Intl.NumberFormat('tr-TR', {
+    formattedNumber = new Intl.NumberFormat(resolvedLocale, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(absAmount);

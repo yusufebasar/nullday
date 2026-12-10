@@ -1,0 +1,47 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY": "appl_qUfsTsKiDygwSnSsAyodXygKIdJ",
+        "EXPO_PUBLIC_PRIVACY_URL": "https://github.com/yusufebasar/nullday/blob/main/PRIVACY.md",
+        "EXPO_PUBLIC_TERMS_URL": "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+        "EXPO_PUBLIC_SUPPORT_EMAIL": "yusufebasar@gmail.com"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "credentialsSource": "local",
+      "ios": {
+        "simulator": false
+      },
+      "env": {
+        "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY": "appl_qUfsTsKiDygwSnSsAyodXygKIdJ",
+        "EXPO_PUBLIC_PRIVACY_URL": "https://github.com/yusufebasar/nullday/blob/main/PRIVACY.md",
+        "EXPO_PUBLIC_TERMS_URL": "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+        "EXPO_PUBLIC_SUPPORT_EMAIL": "yusufebasar@gmail.com"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY": "appl_qUfsTsKiDygwSnSsAyodXygKIdJ",
+        "EXPO_PUBLIC_PRIVACY_URL": "https://github.com/yusufebasar/nullday/blob/main/PRIVACY.md",
+        "EXPO_PUBLIC_TERMS_URL": "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+        "EXPO_PUBLIC_SUPPORT_EMAIL": "yusufebasar@gmail.com"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6844971440"
+      }
+    }
+  }
+}

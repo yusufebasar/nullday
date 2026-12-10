@@ -14,10 +14,14 @@
     "ios": {
       "supportsTablet": true,
       "icon": "./assets/icon.png",
-      "bundleIdentifier": "com.renewo.app"
+      "bundleIdentifier": "com.yusufebasar.nullday",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSUserNotificationsUsageDescription": "Nullday, yaklaşan abonelik yenileme tarihlerinden önce sizi yerel bildirimlerle uyarmak için bildirim izni kullanır."
+      }
     },
     "android": {
-      "package": "com.renewo.app",
+      "package": "com.yusufebasar.nullday",
       "adaptiveIcon": {
         "backgroundColor": "#080D12",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -28,6 +32,21 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#2EF2C5"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b44df00e-9fcd-4044-baf1-1dff1becd327"
+      }
+    },
+    "owner": "lowreids"
   }
 }

@@ -1,0 +1,376 @@
+import { Translations } from '../types';
+
+export const en: Translations = {
+  common: {
+    close: 'Close',
+    cancel: 'Cancel',
+    save: 'Save',
+    delete: 'Delete',
+    general: 'General',
+    active: 'Active',
+    paused: 'Paused',
+    pro: 'PRO',
+    proActive: 'PRO ACTIVE',
+    free: 'FREE',
+    all: 'All',
+    upgradeToPro: 'Go Pro',
+    retry: 'Try Again',
+  },
+  tabs: {
+    overview: 'Overview',
+    subscriptions: 'Subscriptions',
+    settings: 'Settings',
+  },
+  cycles: {
+    weekly: 'Weekly',
+    monthly: 'Monthly',
+    yearly: 'Yearly',
+  },
+  categories: {
+    entertainment: 'Entertainment',
+    music: 'Music',
+    cloud: 'Cloud Storage',
+    ai: 'AI',
+    shopping: 'Shopping & Media',
+    productivity: 'Productivity',
+    gaming: 'Gaming',
+    general: 'General',
+  },
+  loading: {
+    preparingApp: 'Preparing Nullday...',
+  },
+  home: {
+    brandSubtitle: 'Subscription & Bill Tracker',
+    monthlyTotalLabel: 'Estimated Monthly Total',
+    activeCount: '{count} active',
+    yearlyProjection: 'Yearly Projection',
+    yearlyProjectionHint: '12-month total of active subscriptions',
+    upcomingTitle: 'Upcoming Payments',
+    upcomingWindow: 'Next 14 days',
+    emptyTitle: 'No upcoming payments',
+    emptySubtitle:
+      'You have no active subscriptions renewing within the next 14 days.',
+    renewalLabel: 'Renewal: {date}',
+    markPaidButton: '✓ Paid / Next Cycle',
+    markPaidAccessibility: 'Mark {name} as paid',
+    badgeToday: 'Today',
+    badgeTomorrow: 'Tomorrow',
+    badgeDaysLeft: '{days} days left',
+    badgeOverdue: '{days} days overdue',
+  },
+  subscriptions: {
+    title: 'Subscriptions',
+    recordCount: '{count} saved',
+    proUnlimited: 'Nullday Pro · Unlimited Subscriptions',
+    quotaUsed: '{used} / {limit} Subscriptions Used',
+    removeLimit: 'Remove Limit',
+    searchPlaceholder: 'Search by subscription name...',
+    clearSearch: 'Clear search',
+    editAccessibility: 'Edit {name} subscription',
+    nextPaymentLabel: 'Next payment: {date}',
+    daysFromNow: 'in {days} days',
+    pausedHint: 'Paused',
+    emptyNoRecordsTitle: 'No subscriptions yet',
+    emptyNoRecordsSubtitle:
+      'Tap the + button in the bottom right to add your first subscription.',
+    emptyNoMatchTitle: 'No matching subscriptions',
+    emptyNoMatchSubtitle:
+      'Try changing your search query or selected category filter.',
+    addAccessibility: 'Add new subscription',
+  },
+  form: {
+    addTitle: 'Add Subscription',
+    editTitle: 'Edit Subscription',
+    popularServices: 'Popular Services',
+    nameLabel: 'Subscription Name',
+    namePlaceholder: 'e.g. Netflix, Spotify, iCloud+',
+    categoryLabel: 'Category',
+    categoryPlaceholder: 'e.g. Entertainment, Music, Cloud',
+    amountLabel: 'Amount & Currency',
+    billingCycleLabel: 'Billing Cycle',
+    nextBillingDateLabel: 'Next Billing Date (YYYY-MM-DD)',
+    openCalendarAccessibility: 'Pick billing date from calendar',
+    calendarBadge: 'Calendar',
+    quickToday: 'Today',
+    quickNextWeek: '+1 Week',
+    quickNextMonth: '+1 Month',
+    quickNextYear: '+1 Year',
+    remindLabel: 'Reminder Timing',
+    remindDaysBefore: '{days} days before',
+    accentColorLabel: 'Card Accent Color',
+    activeSwitchTitle: 'Subscription Active',
+    activeSwitchSubtitle:
+      'Paused subscriptions are excluded from monthly totals and reminders.',
+    saveNew: 'Save Subscription',
+    saveChanges: 'Save Changes',
+    deleteButton: 'Delete Subscription',
+    deleteConfirmTitle: 'Delete Subscription',
+    deleteConfirmMessage:
+      'Are you sure you want to permanently delete "{name}"?',
+    errorNameRequired: 'Please enter a subscription name.',
+    errorAmountInvalid: 'Please enter a valid amount greater than zero.',
+    errorDateInvalid: 'Please select a valid YYYY-MM-DD date.',
+  },
+  calendar: {
+    title: 'Select Billing Date',
+    closeBackdropAccessibility: 'Close calendar',
+    prevYear: 'Previous year',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    nextYear: 'Next year',
+    months: [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ],
+    monthsShort: [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ],
+    weekdaysShort: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  },
+  paywall: {
+    pill: 'NULLDAY PRO',
+    limitHeadline: '{count}/{limit} Free Limit Reached',
+    upgradeHeadline: 'Upgrade to Nullday Pro',
+    limitSubheadline:
+      'Upgrade to Pro to track unlimited subscriptions and unlock every smart tool.',
+    upgradeSubheadline:
+      'Zero servers, complete privacy, and unlimited subscription control on your device.',
+    benefits: [
+      {
+        title: 'Unlimited Subscription Tracking',
+        detail:
+          'Remove the 5-subscription free limit and manage all your recurring bills in one place.',
+      },
+      {
+        title: 'Custom Early Alerts (1, 3, 7 Days)',
+        detail:
+          'Stay ahead of every charge with on-device reminders scheduled before renewal.',
+      },
+      {
+        title: 'Category Breakdowns',
+        detail:
+          'Analyze your entertainment, music, cloud, and productivity spending clearly.',
+      },
+    ],
+    loadingTitle: 'Loading plans...',
+    loadingSubtitle: 'Fetching live App Store pricing.',
+    errorTitle: 'Unable to Load Plans',
+    emptyError:
+      'No active store packages are currently available. Please try again later.',
+    loadErrorFallback:
+      'Could not load plans. Please check your internet connection and try again.',
+    badgePopular: 'Most Popular',
+    badgeOneTime: 'One-Time',
+    badgeSavings: 'Save {percent}%',
+    perYear: '/ year',
+    perMonth: '/ month',
+    perWeek: '/ week',
+    oneTime: 'One-Time',
+    monthlyEquivalent: 'Approx. {price}/mo',
+    descLifetime: 'One-time purchase, never auto-renews.',
+    descYearly: 'Auto-renewable annual subscription.',
+    descMonthly: 'Auto-renewable monthly subscription.',
+    disclosureText:
+      'Payment will be charged to your Apple ID account at confirmation of purchase. Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period. Your account will be charged for renewal within 24 hours prior to the end of the current period. You can manage or cancel your subscriptions anytime in iOS Settings > Apple ID > Subscriptions. The lifetime plan is a one-time, non-renewing purchase.',
+    termsLink: 'Terms of Use (EULA)',
+    privacyLink: 'Privacy Policy',
+    buyButton: 'Subscribe',
+    buyWithPrice: 'Continue · {price}{period}',
+    restoreButton: 'Restore Purchases',
+    restoreNoneFound: 'No active Pro purchase found to restore.',
+    linkErrorTitle: 'Unable to Open Link',
+    linkErrorUnsupported: 'Could not open {label} on this device.',
+    linkErrorGeneric: 'Something went wrong while opening {label}.',
+  },
+  settings: {
+    title: 'Settings',
+    freePlanTitle: 'Free Plan',
+    proPlanSubtitle:
+      'Unlimited subscriptions, early reminders, and all Pro tools are active.',
+    freePlanSubtitle: '{count} / {limit} active free slots used.',
+    upgradeButton: 'Upgrade to Nullday Pro',
+    restoreButton: 'Restore Purchases',
+    manageSubscriptionButton: 'Manage App Store Subscription',
+    manageSubscriptionLabel: 'Apple Subscription Management',
+    restoreSuccessTitle: 'Purchases Restored',
+    restoreSuccessMessage:
+      'Your Nullday Pro access has been successfully restored.',
+    restoreFailedTitle: 'Restore Failed',
+    restoreNoneTitle: 'No Active Purchase Found',
+    restoreNoneMessage:
+      'No active Nullday Pro purchase was found for this Apple ID.',
+    notificationsTitle: 'Notification Permission',
+    notificationsGrantedSubtitle:
+      'Renewal reminders are ready at 09:00 local time.',
+    notificationsNeededSubtitle:
+      'Notification permission is required for upcoming bill alerts.',
+    statusOn: 'ON',
+    statusOff: 'OFF',
+    statusPending: 'PENDING',
+    requestPermissionButton: 'Allow Notifications',
+    openSettingsButton: 'Open Settings',
+    openSettingsErrorTitle: 'Could Not Open Settings',
+    openSettingsErrorMessage:
+      'Please enable Nullday notifications in your device Settings > Notifications.',
+    languageCardTitle: 'Language',
+    languageCardSubtitle: 'Choose your preferred display language',
+    languageRowLabel: 'App Language',
+    languageModalTitle: 'Select Language',
+    languageModalSubtitle: 'Changes apply immediately across the entire app.',
+    legalCardTitle: 'Privacy & Legal',
+    legalCardSubtitle:
+      'On-device storage, subscription terms, and data disclosures',
+    privacyRowTitle: 'Privacy Policy',
+    privacyRowSubtitle: 'Zero-server, on-device storage policy',
+    kvkkRowTitle: 'Data & KVKK Notice',
+    kvkkRowSubtitle: 'Personal data disclosure and rights',
+    termsRowTitle: 'Terms of Use (EULA)',
+    termsRowSubtitle: 'Apple Standard End User License Agreement',
+    devTitle: 'Developer / Test Tools',
+    devSubtitle: 'Test Pro UI flows in __DEV__ builds only',
+    devOverrideLabel: 'Debug Pro Override',
+    devOverrideHint:
+      'Only active in development builds; disabled in store releases.',
+    resetTitle: 'Reset All Data',
+    resetSubtitle:
+      'Permanently clears all local subscriptions and scheduled reminders from this device.',
+    resetButton: 'Reset All Data',
+    resetArmedButton: 'Tap Again to Confirm',
+    resettingButton: 'Resetting...',
+    resetConfirmTitle: 'Reset All Data',
+    resetConfirmMessage:
+      'All saved subscriptions and scheduled reminders will be permanently deleted. Are you sure?',
+    resetConfirmYes: 'Yes, Reset',
+    footerNote: 'Nullday v1.0 · Zero servers, 100% on-device privacy',
+  },
+  legal: {
+    badge: 'PRIVACY & LEGAL',
+    privacyTab: 'Privacy Policy',
+    kvkkTab: 'Data / KVKK',
+    privacyHeading: 'Privacy Policy',
+    kvkkHeading: 'Data Protection & KVKK Notice',
+    privacySummary:
+      'Nullday stores your data strictly on your device — zero servers, zero tracking.',
+    kvkkSummary:
+      'Information on local-first data processing and your privacy rights.',
+    lastUpdatedLabel: 'Last updated: {date}',
+    lastUpdatedDate: 'December 9, 2026',
+    webPrivacyLink: 'Web Privacy Policy',
+    termsLink: 'Terms of Use (EULA)',
+    acknowledgeButton: 'Got It',
+    privacySections: [
+      {
+        title: '1. Zero-Server & On-Device Storage',
+        body: 'Nullday is designed with a privacy-first, local-only architecture. Every subscription record you enter is stored exclusively on your own device (AsyncStorage).',
+        bullets: [
+          'Subscription names, amounts, currencies, billing cycles, categories, and reminder preferences are never sent to any developer server.',
+          'Your data is never sold, rented, or shared with advertising or tracking networks (no IDFA / ATT tracking).',
+          'No account creation, sign-in, or cloud sync is required.',
+        ],
+      },
+      {
+        title: '2. Local Notifications',
+        body: 'To alert you 1, 3, or 7 days before upcoming renewals, Nullday schedules local on-device notifications only.',
+        bullets: [
+          'All scheduling is calculated locally on your device without transmitting subscription details to remote servers.',
+          'You can enable or disable notifications anytime in your device settings.',
+        ],
+      },
+      {
+        title: '3. In-App Purchases & RevenueCat',
+        body: 'Nullday Pro upgrades, auto-renewable subscriptions, and Restore Purchases are processed via Apple App Store / StoreKit and RevenueCat entitlement verification.',
+        bullets: [
+          'Payment cards and billing details are handled strictly by Apple and are never accessible to the developer.',
+          'RevenueCat processes anonymous app user IDs and store receipts solely to verify active pro_access entitlements.',
+          'Auto-renewable subscriptions renew automatically unless canceled at least 24 hours before the end of the current period in iOS Settings > Apple ID > Subscriptions.',
+        ],
+      },
+      {
+        title: '4. Data Deletion & Control',
+        body: 'You have complete control over your data. Permanently delete all saved records and scheduled reminders anytime via Settings > Reset All Data or by uninstalling the app.',
+      },
+      {
+        title: '5. Contact & Disclaimer',
+        body: 'Nullday is an informational personal budgeting and reminder tool; it does not automatically cancel services or process charges with providers. Contact: {email}',
+      },
+    ],
+    kvkkSections: [
+      {
+        title: '1. Scope of Local-First Data Notice',
+        body: 'Under data protection laws (including Turkish Law No. 6698 / KVKK), Nullday operates without a backend server, so your subscription records are never collected or processed on developer servers.',
+      },
+      {
+        title: '2. On-Device Data & Purposes',
+        body: 'Details you voluntarily enter (subscription name, category, amount, cycle, renewal date, and reminder lead time) remain solely on your device to:',
+        bullets: [
+          'Calculate monthly totals, yearly projections, and upcoming payment lists,',
+          'Schedule local on-device renewal reminders,',
+          'Manage free tier slots and offline Pro entitlement cache.',
+        ],
+      },
+      {
+        title: '3. Third-Party Transfers',
+        body: 'Your subscription content is never transferred to external servers, data brokers, or ad networks. During Pro purchases and restores, Apple App Store / StoreKit and RevenueCat process transaction verification under their respective privacy policies.',
+      },
+      {
+        title: '4. Your Rights & Immediate Deletion',
+        body: 'Because all records stay on your device, you can inspect, edit, or permanently erase them anytime via Settings > Reset All Data. For privacy inquiries, contact {email}.',
+      },
+      {
+        title: '5. Responsibility Notice',
+        body: 'Displayed renewal dates and totals rely on user-entered values. Final verification of charges and cancellations remains the user’s responsibility.',
+      },
+    ],
+  },
+  notifications: {
+    channelName: 'Subscription Reminders',
+    reminderTitle: 'Nullday: {name} Renewal Soon',
+    reminderBody:
+      'Your {name} subscription renews in {days} days ({amount} {currency}).',
+  },
+  purchases: {
+    planYearly: 'Yearly Pro',
+    planMonthly: 'Monthly Pro',
+    planLifetime: 'Lifetime Pro',
+    planDefault: 'Nullday Pro',
+    notConfigured:
+      'The store service is not currently configured. Please try again later.',
+    storeConnectError:
+      'Could not connect to the store. Please restart the app and try again.',
+    purchaseNotActive:
+      'Purchase completed, but Pro access is not active yet. Please try "Restore Purchases".',
+    errNetwork:
+      'Unable to connect to the internet. Please check your connection and try again.',
+    errPending:
+      'Your payment is pending approval. Nullday Pro will unlock automatically once approved.',
+    errAlreadyPurchased:
+      'This plan is already owned. You can use "Restore Purchases" to restore access.',
+    errNotAllowed: 'In-app purchases appear to be restricted on this device.',
+    errStoreProblem:
+      'The App Store is temporarily unavailable. Please try again shortly.',
+    errGeneric: 'Purchase could not be completed. Please try again.',
+    restoreConnectError:
+      'Could not connect to the store. Please check your internet connection.',
+  },
+};

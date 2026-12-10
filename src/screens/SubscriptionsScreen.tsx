@@ -10,8 +10,9 @@ import {
 } from 'react-native';
 
 import { useSubscriptionGate } from '../hooks/useSubscriptionGate';
+import { useI18n } from '../i18n/I18nContext';
 import { FREE_SUBSCRIPTION_LIMIT } from '../storage/subscriptionStorage';
-import { BillingCycle, Subscription } from '../types/subscription';
+import { Subscription } from '../types/subscription';
 import { formatCurrency, getDaysUntilBilling } from '../utils/billing';
 
 export interface SubscriptionsScreenProps {
@@ -22,7 +23,7 @@ export interface SubscriptionsScreenProps {
   onOpenPaywall?: () => void;
 }
 
-const ALL_CATEGORY = 'Tümü';
+const ALL_CATEGORY_KEY = '__ALL__';
 
 const COLORS = {
   background: '#0A0F14',
@@ -40,69 +41,6 @@ const COLORS = {
   textOnAccent: '#071412',
 } as const;
 
-const CYCLE_LABELS: Record<BillingCycle, string> = {
-  weekly: 'Haftalık',
-  monthly: 'Aylık',
-  yearly: 'Yıllık',
-};
-
-const TURKISH_MONTHS_SHORT = [
-  'Oca',
-  'Şub',
-  'Mar',
-  'Nis',
-  'May',
-  'Haz',
-  'Tem',
-  'Ağu',
-  'Eyl',
-  'Eki',
-  'Kas',
-  'Ara',
-] as const;
-
-const DATE_ONLY_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-function formatBillingDateTr(dateIso: string): string {
-  const trimmed = dateIso.trim();
-  const match = DATE_ONLY_REGEX.exec(trimmed);
-
-  if (match) {
-    const year = Number(match[1]);
-    const monthIndex = Number(match[2]) - 1;
-    const day = Number(match[3]);
-    const monthName = TURKISH_MONTHS_SHORT[monthIndex];
-    if (monthName) {
-      return `${day} ${monthName} ${year}`;
-    }
-  }
-
-  const parsed = new Date(trimmed);
-  if (Number.isNaN(parsed.getTime())) {
-    return dateIso;
-  }
-
-  return `${parsed.getDate()} ${TURKISH_MONTHS_SHORT[parsed.getMonth()]} ${parsed.getFullYear()}`;
-}
-
-function getRelativeDayHint(dateIso: string): string | null {
-  try {
-    const days = getDaysUntilBilling(dateIso);
-    if (days < 0) {
-      return `${Math.abs(days)} gün gecikti`;
-    }
-    if (days === 0) {
-      return 'Bugün';
-    }
-    if (days === 1) {
-      return 'Yarın';
-    }
-    return `${days} gün sonra`;
-  } catch {
-    return null;
-  }
-}
-
 export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
   subscriptions,
   isPro,
@@ -110,14 +48,35 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
   onEditSubscription,
   onOpenPaywall,
 }) => {
+  const { t, intlLocale, isRTL, formatText, formatDate } = useI18n();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] =
-    useState<string>(ALL_CATEGORY);
+    useState<string>(ALL_CATEGORY_KEY);
+
+  const rtlText = isRTL ? styles.rtlText : undefined;
 
   const { activeCount, hasReachedLimit, guardAction } = useSubscriptionGate(
     subscriptions,
     isPro
   );
+
+  const getRelativeDayHint = (dateIso: string): string | null => {
+    try {
+      const days = getDaysUntilBilling(dateIso);
+      if (days < 0) {
+        return formatText(t.home.badgeOverdue, { days: Math.abs(days) });
+      }
+      if (days === 0) {
+        return t.home.badgeToday;
+      }
+      if (days === 1) {
+        return t.home.badgeTomorrow;
+      }
+      return formatText(t.subscriptions.daysFromNow, { days });
+    } catch {
+      return null;
+    }
+  };
 
   const categories = useMemo<string[]>(() => {
     const unique = new Set<string>();
@@ -127,28 +86,28 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
         unique.add(cat);
       }
     }
-    return [ALL_CATEGORY, ...Array.from(unique)];
+    return [ALL_CATEGORY_KEY, ...Array.from(unique)];
   }, [subscriptions]);
 
   const activeCategory = categories.includes(selectedCategory)
     ? selectedCategory
-    : ALL_CATEGORY;
+    : ALL_CATEGORY_KEY;
 
   const filteredSubscriptions = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLocaleLowerCase('tr-TR');
+    const normalizedQuery = searchQuery.trim().toLocaleLowerCase(intlLocale);
 
     return subscriptions.filter((sub) => {
       const matchesCategory =
-        activeCategory === ALL_CATEGORY ||
+        activeCategory === ALL_CATEGORY_KEY ||
         sub.category.trim() === activeCategory;
 
       const matchesSearch =
         normalizedQuery.length === 0 ||
-        sub.name.toLocaleLowerCase('tr-TR').includes(normalizedQuery);
+        sub.name.toLocaleLowerCase(intlLocale).includes(normalizedQuery);
 
       return matchesCategory && matchesSearch;
     });
-  }, [subscriptions, searchQuery, activeCategory]);
+  }, [subscriptions, searchQuery, activeCategory, intlLocale]);
 
   const quotaProgressRatio = Math.min(
     1,
@@ -164,7 +123,7 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
   };
 
   const renderSubscriptionCard = ({ item }: { item: Subscription }) => {
-    const formattedDate = formatBillingDateTr(item.nextBillingDate);
+    const formattedDate = formatDate(item.nextBillingDate);
     const relativeHint = item.isActive
       ? getRelativeDayHint(item.nextBillingDate)
       : null;
@@ -173,7 +132,9 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
       <Pressable
         onPress={() => onEditSubscription(item)}
         accessibilityRole="button"
-        accessibilityLabel={`${item.name} aboneliğini düzenle`}
+        accessibilityLabel={formatText(t.subscriptions.editAccessibility, {
+          name: item.name,
+        })}
         style={({ pressed }) => [
           styles.card,
           !item.isActive && styles.cardInactive,
@@ -188,7 +149,7 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
           <View style={styles.cardTopRow}>
             <View style={styles.cardTitleWrap}>
               <View style={styles.nameRow}>
-                <Text style={styles.cardName} numberOfLines={1}>
+                <Text style={[styles.cardName, rtlText]} numberOfLines={1}>
                   {item.name}
                 </Text>
                 <View
@@ -207,28 +168,33 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
                         : styles.statusPillTextPaused,
                     ]}
                   >
-                    {item.isActive ? 'Aktif' : 'Pasif'}
+                    {item.isActive ? t.common.active : t.common.paused}
                   </Text>
                 </View>
               </View>
-              <Text style={styles.cardCategory} numberOfLines={1}>
-                {item.category || 'Genel'} · {CYCLE_LABELS[item.billingCycle]}
+              <Text style={[styles.cardCategory, rtlText]} numberOfLines={1}>
+                {item.category || t.common.general} ·{' '}
+                {t.cycles[item.billingCycle]}
               </Text>
             </View>
 
             <Text style={styles.cardAmount}>
-              {formatCurrency(item.amount, item.currency)}
+              {formatCurrency(item.amount, item.currency, intlLocale)}
             </Text>
           </View>
 
           <View style={styles.cardBottomRow}>
-            <Text style={styles.nextDateText}>
-              Sonraki ödeme: {formattedDate}
+            <Text style={[styles.nextDateText, rtlText]} numberOfLines={1}>
+              {formatText(t.subscriptions.nextPaymentLabel, {
+                date: formattedDate,
+              })}
             </Text>
             {relativeHint ? (
               <Text style={styles.relativeHintText}>{relativeHint}</Text>
             ) : (
-              <Text style={styles.pausedHintText}>Duraklatıldı</Text>
+              <Text style={styles.pausedHintText}>
+                {t.subscriptions.pausedHint}
+              </Text>
             )}
           </View>
         </View>
@@ -240,8 +206,14 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
     <View style={styles.screen}>
       {/* Screen Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Abonelikler</Text>
-        <Text style={styles.headerCount}>{subscriptions.length} kayıt</Text>
+        <Text style={[styles.headerTitle, rtlText]}>
+          {t.subscriptions.title}
+        </Text>
+        <Text style={styles.headerCount}>
+          {formatText(t.subscriptions.recordCount, {
+            count: subscriptions.length,
+          })}
+        </Text>
       </View>
 
       {/* Free Tier Quota Banner */}
@@ -255,10 +227,13 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
         ]}
       >
         <View style={styles.quotaRow}>
-          <Text style={styles.quotaText}>
+          <Text style={[styles.quotaText, rtlText]} numberOfLines={1}>
             {isPro
-              ? 'Nullday Pro · Sınırsız Abonelik'
-              : `${activeCount} / ${FREE_SUBSCRIPTION_LIMIT} Abonelik Kullanıldı`}
+              ? t.subscriptions.proUnlimited
+              : formatText(t.subscriptions.quotaUsed, {
+                  used: activeCount,
+                  limit: FREE_SUBSCRIPTION_LIMIT,
+                })}
           </Text>
           {!isPro && onOpenPaywall ? (
             <Text
@@ -267,7 +242,9 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
                 hasReachedLimit && styles.quotaActionTextDanger,
               ]}
             >
-              {hasReachedLimit ? 'Sınırı Kaldır' : "Pro'ya Geç"}
+              {hasReachedLimit
+                ? t.subscriptions.removeLimit
+                : t.common.upgradeToPro}
             </Text>
           ) : null}
         </View>
@@ -290,18 +267,19 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
         <TextInput
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder="Abonelik adına göre ara..."
+          placeholder={t.subscriptions.searchPlaceholder}
           placeholderTextColor={COLORS.textMuted}
           autoCorrect={false}
           autoCapitalize="none"
           returnKeyType="search"
-          style={styles.searchInput}
+          textAlign={isRTL ? 'right' : 'left'}
+          style={[styles.searchInput, rtlText]}
         />
         {searchQuery.length > 0 ? (
           <Pressable
             onPress={() => setSearchQuery('')}
             accessibilityRole="button"
-            accessibilityLabel="Aramayı temizle"
+            accessibilityLabel={t.subscriptions.clearSearch}
             style={styles.clearButton}
           >
             <Text style={styles.clearButtonText}>✕</Text>
@@ -318,6 +296,8 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
         >
           {categories.map((category) => {
             const isSelected = category === activeCategory;
+            const displayLabel =
+              category === ALL_CATEGORY_KEY ? t.common.all : category;
             return (
               <Pressable
                 key={category}
@@ -336,7 +316,7 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
                     isSelected && styles.chipTextSelected,
                   ]}
                 >
-                  {category}
+                  {displayLabel}
                 </Text>
               </Pressable>
             );
@@ -355,13 +335,13 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
           <View style={styles.emptyState}>
             <Text style={styles.emptyTitle}>
               {subscriptions.length === 0
-                ? 'Henüz abonelik eklenmedi'
-                : 'Eşleşen abonelik bulunamadı'}
+                ? t.subscriptions.emptyNoRecordsTitle
+                : t.subscriptions.emptyNoMatchTitle}
             </Text>
             <Text style={styles.emptySubtitle}>
               {subscriptions.length === 0
-                ? 'Sağ alttaki + butonuna dokunarak ilk aboneliğini ekleyebilirsin.'
-                : 'Arama kelimesini veya seçili kategori filtresini değiştirmeyi dene.'}
+                ? t.subscriptions.emptyNoRecordsSubtitle
+                : t.subscriptions.emptyNoMatchSubtitle}
             </Text>
           </View>
         }
@@ -371,7 +351,7 @@ export const SubscriptionsScreen: React.FC<SubscriptionsScreenProps> = ({
       <Pressable
         onPress={handleAddTap}
         accessibilityRole="button"
-        accessibilityLabel="Yeni abonelik ekle"
+        accessibilityLabel={t.subscriptions.addAccessibility}
         style={({ pressed }) => [styles.fab, pressed && styles.pressed]}
       >
         <Text style={styles.fabPlus}>+</Text>
@@ -422,11 +402,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
   },
   quotaText: {
     color: COLORS.textPrimary,
     fontSize: 13,
     fontWeight: '700',
+    flex: 1,
   },
   quotaActionText: {
     color: COLORS.accent,
@@ -590,6 +572,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     paddingTop: 9,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
@@ -597,6 +580,7 @@ const styles = StyleSheet.create({
   nextDateText: {
     color: COLORS.textSecondary,
     fontSize: 12,
+    flex: 1,
   },
   relativeHintText: {
     color: COLORS.accent,
@@ -656,6 +640,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.82,
+  },
+  rtlText: {
+    writingDirection: 'rtl',
+    textAlign: 'right',
   },
 });
 

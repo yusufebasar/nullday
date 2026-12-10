@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   AppState,
   Linking,
@@ -12,21 +13,25 @@ import {
   View,
 } from 'react-native';
 
+import { LanguagePickerModal } from '../components/LanguagePickerModal';
 import { LegalModal, LegalTab } from '../components/LegalModal';
+import { LEGAL_URLS } from '../config/legal';
+import { useI18n } from '../i18n/I18nContext';
 import { requestNotificationPermission } from '../services/notificationService';
 import {
-  getOfferings,
-  PlanId,
+  getPlanDisplayName,
+  PLAN_IDS,
+  ProEntitlementState,
+  restorePurchases,
   setDebugProOverride,
 } from '../services/purchaseService';
 import { FREE_SUBSCRIPTION_LIMIT } from '../storage/subscriptionStorage';
 
 export interface SettingsScreenProps {
-  isPro: boolean;
-  activePlanId: PlanId | null;
+  entitlement: ProEntitlementState;
   activeSubscriptionCount: number;
   onOpenPaywall: () => void;
-  onProStatusChange: (isPro: boolean, planId: PlanId | null) => void;
+  onEntitlementChange: (nextEntitlement: ProEntitlementState) => void;
   onSyncReminders: () => Promise<void>;
   onResetAllData: () => Promise<void>;
 }
@@ -51,37 +56,52 @@ const COLORS = {
 } as const;
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({
-  isPro,
-  activePlanId,
+  entitlement,
   activeSubscriptionCount,
   onOpenPaywall,
-  onProStatusChange,
+  onEntitlementChange,
   onSyncReminders,
   onResetAllData,
 }) => {
+  const { t, language, languageOption, isRTL, formatText } = useI18n();
+  const { isPro, activeProductId } = entitlement;
+  const rtlText = isRTL ? styles.rtlText : undefined;
+
   const [permissionStatus, setPermissionStatus] =
     useState<Notifications.PermissionStatus>(
       Notifications.PermissionStatus.UNDETERMINED
     );
   const [canAskAgain, setCanAskAgain] = useState(true);
   const [showDeveloperTools, setShowDeveloperTools] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
   const [isResetArmed, setIsResetArmed] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [isLegalVisible, setIsLegalVisible] = useState(false);
   const [legalTab, setLegalTab] = useState<LegalTab>('privacy');
+  const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
+
+  const activePlanTitle = useMemo(
+    () => (isPro ? getPlanDisplayName(activeProductId, language) : null),
+    [isPro, activeProductId, language]
+  );
+
+  const isLifetimePlan = activeProductId === PLAN_IDS.LIFETIME;
 
   const handleOpenLegal = (tab: LegalTab) => {
     setLegalTab(tab);
     setIsLegalVisible(true);
   };
 
-  const activePlanTitle = useMemo(() => {
-    if (!isPro) {
-      return null;
+  const handleOpenExternalUrl = async (url: string, label: string) => {
+    try {
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert(
+        t.paywall.linkErrorTitle,
+        formatText(t.paywall.linkErrorUnsupported, { label })
+      );
     }
-    const offering = getOfferings().find((item) => item.id === activePlanId);
-    return offering ? offering.title : 'Nullday Pro';
-  }, [isPro, activePlanId]);
+  };
 
   const refreshNotificationStatus = useCallback(async () => {
     try {
@@ -123,15 +143,44 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       await Linking.openSettings();
     } catch {
       Alert.alert(
-        'Ayarlar Açılamadı',
-        'Lütfen cihazınızın Ayarlar > Bildirimler bölümünden Nullday bildirimlerini etkinleştirin.'
+        t.settings.openSettingsErrorTitle,
+        t.settings.openSettingsErrorMessage
       );
     }
   };
 
+  const handleRestorePurchases = async () => {
+    if (isRestoring) {
+      return;
+    }
+
+    setIsRestoring(true);
+    try {
+      const outcome = await restorePurchases();
+      onEntitlementChange(outcome.entitlement);
+
+      if (outcome.restored) {
+        Alert.alert(
+          t.settings.restoreSuccessTitle,
+          t.settings.restoreSuccessMessage
+        );
+      } else if (outcome.errorMessage) {
+        Alert.alert(t.settings.restoreFailedTitle, outcome.errorMessage);
+      } else {
+        Alert.alert(t.settings.restoreNoneTitle, t.settings.restoreNoneMessage);
+      }
+    } finally {
+      setIsRestoring(false);
+    }
+  };
+
   const handleDebugProToggle = async (nextValue: boolean) => {
+    if (!__DEV__) {
+      return;
+    }
+
     const updated = await setDebugProOverride(nextValue);
-    onProStatusChange(updated, updated ? 'renewo_pro_yearly' : null);
+    onEntitlementChange(updated);
   };
 
   const executeReset = async () => {
@@ -159,16 +208,16 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     }
 
     Alert.alert(
-      'Tüm Verileri Sıfırla',
-      'Kayıtlı tüm abonelikler ve planlanmış hatırlatıcılar kalıcı olarak silinecek. Devam etmek istediğine emin misin?',
+      t.settings.resetConfirmTitle,
+      t.settings.resetConfirmMessage,
       [
         {
-          text: 'Vazgeç',
+          text: t.common.cancel,
           style: 'cancel',
           onPress: () => setIsResetArmed(false),
         },
         {
-          text: 'Evet, Sıfırla',
+          text: t.settings.resetConfirmYes,
           style: 'destructive',
           onPress: () => {
             void executeReset();
@@ -184,19 +233,22 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.headerTitle}>Ayarlar</Text>
+      <Text style={[styles.headerTitle, rtlText]}>{t.settings.title}</Text>
 
       {/* Pro Status Card */}
       <View style={[styles.card, isPro && styles.cardProActive]}>
         <View style={styles.cardHeaderRow}>
           <View style={styles.titleBlock}>
-            <Text style={styles.cardTitle}>
-              {isPro ? activePlanTitle : 'Ücretsiz Plan'}
+            <Text style={[styles.cardTitle, rtlText]}>
+              {isPro ? activePlanTitle : t.settings.freePlanTitle}
             </Text>
-            <Text style={styles.cardSubtitle}>
+            <Text style={[styles.cardSubtitle, rtlText]}>
               {isPro
-                ? 'Sınırsız abonelik, erken uyarılar ve tüm Pro araçlar aktif.'
-                : `${activeSubscriptionCount} / ${FREE_SUBSCRIPTION_LIMIT} aktif abonelik hakkı kullanılıyor.`}
+                ? t.settings.proPlanSubtitle
+                : formatText(t.settings.freePlanSubtitle, {
+                    count: activeSubscriptionCount,
+                    limit: FREE_SUBSCRIPTION_LIMIT,
+                  })}
             </Text>
           </View>
           <View
@@ -211,36 +263,114 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 isPro ? styles.badgeTextMint : styles.badgeTextNeutral,
               ]}
             >
-              {isPro ? 'PRO AKTİF' : 'ÜCRETSİZ'}
+              {isPro ? t.common.proActive : t.common.free}
             </Text>
           </View>
         </View>
 
         {!isPro ? (
+          <View style={styles.proActionsStack}>
+            <Pressable
+              onPress={onOpenPaywall}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.upgradeButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.upgradeButtonText}>
+                {t.settings.upgradeButton}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                void handleRestorePurchases();
+              }}
+              disabled={isRestoring}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.outlineButton,
+                pressed && !isRestoring && styles.pressed,
+              ]}
+            >
+              {isRestoring ? (
+                <ActivityIndicator size="small" color={COLORS.accent} />
+              ) : (
+                <Text style={styles.outlineButtonText}>
+                  {t.settings.restoreButton}
+                </Text>
+              )}
+            </Pressable>
+          </View>
+        ) : !isLifetimePlan ? (
           <Pressable
-            onPress={onOpenPaywall}
+            onPress={() => {
+              void handleOpenExternalUrl(
+                LEGAL_URLS.manageSubscriptions,
+                t.settings.manageSubscriptionLabel
+              );
+            }}
             accessibilityRole="button"
             style={({ pressed }) => [
-              styles.upgradeButton,
+              styles.outlineButton,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.upgradeButtonText}>
-              Nullday Pro&apos;ya Yükselt
+            <Text style={styles.outlineButtonText}>
+              {t.settings.manageSubscriptionButton}
             </Text>
           </Pressable>
         ) : null}
+      </View>
+
+      {/* Language Selector Card */}
+      <View style={styles.card}>
+        <View>
+          <Text style={[styles.cardTitle, rtlText]}>
+            {t.settings.languageCardTitle}
+          </Text>
+          <Text style={[styles.cardSubtitle, rtlText]}>
+            {t.settings.languageCardSubtitle}
+          </Text>
+        </View>
+
+        <View style={styles.legalList}>
+          <Pressable
+            onPress={() => setIsLanguageModalVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`${t.settings.languageRowLabel}: ${languageOption.nativeName}`}
+            style={({ pressed }) => [
+              styles.languageRow,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={[styles.legalRowTitle, rtlText]}>
+              {t.settings.languageRowLabel}
+            </Text>
+            <View style={styles.languageValueWrap}>
+              <View style={styles.languageValuePill}>
+                <Text style={styles.languageValueText}>
+                  {languageOption.nativeName}
+                </Text>
+              </View>
+              <Text style={styles.legalChevron}>›</Text>
+            </View>
+          </Pressable>
+        </View>
       </View>
 
       {/* Notification Permission Card */}
       <View style={styles.card}>
         <View style={styles.cardHeaderRow}>
           <View style={styles.titleBlock}>
-            <Text style={styles.cardTitle}>Bildirim İzni</Text>
-            <Text style={styles.cardSubtitle}>
+            <Text style={[styles.cardTitle, rtlText]}>
+              {t.settings.notificationsTitle}
+            </Text>
+            <Text style={[styles.cardSubtitle, rtlText]}>
               {isNotificationGranted
-                ? 'Yenileme hatırlatıcıları yerel saatle 09:00 için hazır.'
-                : 'Yaklaşan fatura uyarıları için bildirim izni gerekiyor.'}
+                ? t.settings.notificationsGrantedSubtitle
+                : t.settings.notificationsNeededSubtitle}
             </Text>
           </View>
           <View
@@ -264,10 +394,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               ]}
             >
               {isNotificationGranted
-                ? 'AÇIK'
+                ? t.settings.statusOn
                 : permissionStatus === Notifications.PermissionStatus.DENIED
-                  ? 'KAPALI'
-                  : 'BEKLİYOR'}
+                  ? t.settings.statusOff
+                  : t.settings.statusPending}
             </Text>
           </View>
         </View>
@@ -276,26 +406,34 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <View style={styles.actionRow}>
             {canAskAgain ? (
               <Pressable
-                onPress={handleRequestNotifications}
+                onPress={() => {
+                  void handleRequestNotifications();
+                }}
                 accessibilityRole="button"
                 style={({ pressed }) => [
                   styles.secondaryButton,
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.secondaryButtonText}>İzin İste</Text>
+                <Text style={styles.secondaryButtonText}>
+                  {t.settings.requestPermissionButton}
+                </Text>
               </Pressable>
             ) : null}
 
             <Pressable
-              onPress={handleOpenSystemSettings}
+              onPress={() => {
+                void handleOpenSystemSettings();
+              }}
               accessibilityRole="button"
               style={({ pressed }) => [
                 styles.outlineButton,
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={styles.outlineButtonText}>Ayarları Aç</Text>
+              <Text style={styles.outlineButtonText}>
+                {t.settings.openSettingsButton}
+              </Text>
             </Pressable>
           </View>
         ) : null}
@@ -304,9 +442,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       {/* Privacy & Legal Disclosure Card */}
       <View style={styles.card}>
         <View>
-          <Text style={styles.cardTitle}>Gizlilik ve Yasal</Text>
-          <Text style={styles.cardSubtitle}>
-            Cihaz içi veri saklama, bildirim ve satın alma bilgilendirmeleri
+          <Text style={[styles.cardTitle, rtlText]}>
+            {t.settings.legalCardTitle}
+          </Text>
+          <Text style={[styles.cardSubtitle, rtlText]}>
+            {t.settings.legalCardSubtitle}
           </Text>
         </View>
 
@@ -320,9 +460,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             ]}
           >
             <View style={styles.titleBlock}>
-              <Text style={styles.legalRowTitle}>Gizlilik Politikası</Text>
-              <Text style={styles.legalRowSubtitle}>
-                Privacy Policy · Sıfır sunucu ve cihaz içi saklama
+              <Text style={[styles.legalRowTitle, rtlText]}>
+                {t.settings.privacyRowTitle}
+              </Text>
+              <Text style={[styles.legalRowSubtitle, rtlText]}>
+                {t.settings.privacyRowSubtitle}
               </Text>
             </View>
             <Text style={styles.legalChevron}>›</Text>
@@ -339,9 +481,37 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             ]}
           >
             <View style={styles.titleBlock}>
-              <Text style={styles.legalRowTitle}>KVKK Bilgilendirmesi</Text>
-              <Text style={styles.legalRowSubtitle}>
-                6698 sayılı Kanun kapsamında aydınlatma metni
+              <Text style={[styles.legalRowTitle, rtlText]}>
+                {t.settings.kvkkRowTitle}
+              </Text>
+              <Text style={[styles.legalRowSubtitle, rtlText]}>
+                {t.settings.kvkkRowSubtitle}
+              </Text>
+            </View>
+            <Text style={styles.legalChevron}>›</Text>
+          </Pressable>
+
+          <View style={styles.legalDivider} />
+
+          <Pressable
+            onPress={() => {
+              void handleOpenExternalUrl(
+                LEGAL_URLS.termsOfUse,
+                t.settings.termsRowTitle
+              );
+            }}
+            accessibilityRole="link"
+            style={({ pressed }) => [
+              styles.legalRow,
+              pressed && styles.pressed,
+            ]}
+          >
+            <View style={styles.titleBlock}>
+              <Text style={[styles.legalRowTitle, rtlText]}>
+                {t.settings.termsRowTitle}
+              </Text>
+              <Text style={[styles.legalRowSubtitle, rtlText]}>
+                {t.settings.termsRowSubtitle}
               </Text>
             </View>
             <Text style={styles.legalChevron}>›</Text>
@@ -349,50 +519,57 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </View>
       </View>
 
-      {/* Developer / QA Override Section */}
-      <View style={styles.card}>
-        <Pressable
-          onPress={() => setShowDeveloperTools((prev) => !prev)}
-          accessibilityRole="button"
-          style={styles.collapsibleHeader}
-        >
-          <View style={styles.titleBlock}>
-            <Text style={styles.cardTitle}>Geliştirici / Test Alanı</Text>
-            <Text style={styles.cardSubtitle}>
-              Pro kilidi ve satın alma akışını cihazda test et
-            </Text>
-          </View>
-          <Text style={styles.chevron}>{showDeveloperTools ? '▲' : '▼'}</Text>
-        </Pressable>
-
-        {showDeveloperTools ? (
-          <View style={styles.devPanel}>
-            <View style={styles.devSwitchRow}>
-              <View style={styles.titleBlock}>
-                <Text style={styles.devLabel}>Debug Pro Override</Text>
-                <Text style={styles.devHint}>
-                  StoreKit 2 olmadan tek dokunuşla Pro durumunu değiştirir.
-                </Text>
-              </View>
-              <Switch
-                value={isPro}
-                onValueChange={(value) => {
-                  void handleDebugProToggle(value);
-                }}
-                trackColor={{ false: '#233140', true: COLORS.accentSoft }}
-                thumbColor={isPro ? COLORS.accent : '#94A3B8'}
-              />
+      {/* Developer / QA Override Section — strictly excluded from production builds */}
+      {__DEV__ ? (
+        <View style={styles.card}>
+          <Pressable
+            onPress={() => setShowDeveloperTools((prev) => !prev)}
+            accessibilityRole="button"
+            style={styles.collapsibleHeader}
+          >
+            <View style={styles.titleBlock}>
+              <Text style={[styles.cardTitle, rtlText]}>
+                {t.settings.devTitle}
+              </Text>
+              <Text style={[styles.cardSubtitle, rtlText]}>
+                {t.settings.devSubtitle}
+              </Text>
             </View>
-          </View>
-        ) : null}
-      </View>
+            <Text style={styles.chevron}>{showDeveloperTools ? '▲' : '▼'}</Text>
+          </Pressable>
+
+          {showDeveloperTools ? (
+            <View style={styles.devPanel}>
+              <View style={styles.devSwitchRow}>
+                <View style={styles.titleBlock}>
+                  <Text style={[styles.devLabel, rtlText]}>
+                    {t.settings.devOverrideLabel}
+                  </Text>
+                  <Text style={[styles.devHint, rtlText]}>
+                    {t.settings.devOverrideHint}
+                  </Text>
+                </View>
+                <Switch
+                  value={isPro}
+                  onValueChange={(value) => {
+                    void handleDebugProToggle(value);
+                  }}
+                  trackColor={{ false: '#233140', true: COLORS.accentSoft }}
+                  thumbColor={isPro ? COLORS.accent : '#94A3B8'}
+                />
+              </View>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
 
       {/* Double-Confirmed Data Reset Card */}
       <View style={styles.dangerCard}>
-        <Text style={styles.dangerTitle}>Verileri Sıfırla</Text>
-        <Text style={styles.cardSubtitle}>
-          Tüm yerel abonelik kayıtlarını ve planlanmış hatırlatıcıları cihazdan
-          kalıcı olarak temizler.
+        <Text style={[styles.dangerTitle, rtlText]}>
+          {t.settings.resetTitle}
+        </Text>
+        <Text style={[styles.cardSubtitle, rtlText]}>
+          {t.settings.resetSubtitle}
         </Text>
 
         <View style={styles.resetActionRow}>
@@ -413,10 +590,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               ]}
             >
               {isResetting
-                ? 'Sıfırlanıyor...'
+                ? t.settings.resettingButton
                 : isResetArmed
-                  ? 'Onaylamak İçin Tekrar Dokun'
-                  : 'Tüm Verileri Sıfırla'}
+                  ? t.settings.resetArmedButton
+                  : t.settings.resetButton}
             </Text>
           </Pressable>
 
@@ -429,15 +606,18 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={styles.cancelResetText}>Vazgeç</Text>
+              <Text style={styles.cancelResetText}>{t.common.cancel}</Text>
             </Pressable>
           ) : null}
         </View>
       </View>
 
-      <Text style={styles.footerNote}>
-        Nullday v1.0 · Sıfır sunucu, %100 cihaz içi gizlilik
-      </Text>
+      <Text style={styles.footerNote}>{t.settings.footerNote}</Text>
+
+      <LanguagePickerModal
+        visible={isLanguageModalVisible}
+        onClose={() => setIsLanguageModalVisible(false)}
+      />
 
       <LegalModal
         visible={isLegalVisible}
@@ -534,6 +714,9 @@ const styles = StyleSheet.create({
   badgeTextDanger: {
     color: COLORS.danger,
   },
+  proActionsStack: {
+    gap: 10,
+  },
   upgradeButton: {
     backgroundColor: COLORS.accent,
     borderRadius: 13,
@@ -597,6 +780,32 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 10,
     gap: 12,
+  },
+  languageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 10,
+    paddingBottom: 2,
+    gap: 12,
+  },
+  languageValueWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  languageValuePill: {
+    backgroundColor: COLORS.accentSoft,
+    borderWidth: 1,
+    borderColor: COLORS.accentBorder,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  languageValueText: {
+    color: COLORS.accent,
+    fontSize: 13,
+    fontWeight: '700',
   },
   legalRowTitle: {
     color: COLORS.textPrimary,
@@ -705,6 +914,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.82,
+  },
+  rtlText: {
+    writingDirection: 'rtl',
+    textAlign: 'right',
   },
 });
 

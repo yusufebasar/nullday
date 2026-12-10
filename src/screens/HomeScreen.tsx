@@ -8,12 +8,9 @@ import {
   View,
 } from 'react-native';
 
+import { useI18n } from '../i18n/I18nContext';
 import { advanceToNextCycle } from '../storage/subscriptionStorage';
-import {
-  BillingCycle,
-  DEFAULT_CURRENCY,
-  Subscription,
-} from '../types/subscription';
+import { DEFAULT_CURRENCY, Subscription } from '../types/subscription';
 import {
   formatCurrency,
   getDaysUntilBilling,
@@ -54,31 +51,6 @@ const COLORS = {
   textOnAccent: '#071412',
 } as const;
 
-const CYCLE_LABELS: Record<BillingCycle, string> = {
-  weekly: 'Haftalık',
-  monthly: 'Aylık',
-  yearly: 'Yıllık',
-};
-
-function getRemainingBadge(daysUntil: number): {
-  label: string;
-  tone: 'today' | 'tomorrow' | 'soon' | 'overdue';
-} {
-  if (daysUntil < 0) {
-    return {
-      label: `${Math.abs(daysUntil)} gün gecikti`,
-      tone: 'overdue',
-    };
-  }
-  if (daysUntil === 0) {
-    return { label: 'Bugün', tone: 'today' };
-  }
-  if (daysUntil === 1) {
-    return { label: 'Yarın', tone: 'tomorrow' };
-  }
-  return { label: `${daysUntil} gün kaldı`, tone: 'soon' };
-}
-
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   subscriptions,
   isPro = false,
@@ -87,7 +59,34 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onSelectSubscription,
   onOpenPaywall,
 }) => {
+  const { t, intlLocale, isRTL, formatText, formatDate } = useI18n();
   const [advancingId, setAdvancingId] = useState<string | null>(null);
+
+  const rtlText = isRTL ? styles.rtlText : undefined;
+
+  const getRemainingBadge = (
+    daysUntil: number
+  ): {
+    label: string;
+    tone: 'today' | 'tomorrow' | 'soon' | 'overdue';
+  } => {
+    if (daysUntil < 0) {
+      return {
+        label: formatText(t.home.badgeOverdue, { days: Math.abs(daysUntil) }),
+        tone: 'overdue',
+      };
+    }
+    if (daysUntil === 0) {
+      return { label: t.home.badgeToday, tone: 'today' };
+    }
+    if (daysUntil === 1) {
+      return { label: t.home.badgeTomorrow, tone: 'tomorrow' };
+    }
+    return {
+      label: formatText(t.home.badgeDaysLeft, { days: daysUntil }),
+      tone: 'soon',
+    };
+  };
 
   const activeSubscriptions = useMemo(
     () => subscriptions.filter((sub) => sub.isActive),
@@ -158,14 +157,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <View style={styles.logoInnerDot} />
           </View>
           <View>
-            <Text style={styles.brandTitle}>Nullday</Text>
-            <Text style={styles.brandSubtitle}>Abonelik & Fatura Takibi</Text>
+            <Text style={[styles.brandTitle, rtlText]}>Nullday</Text>
+            <Text style={[styles.brandSubtitle, rtlText]}>
+              {t.home.brandSubtitle}
+            </Text>
           </View>
         </View>
 
         {isPro ? (
           <View style={styles.proBadge}>
-            <Text style={styles.proBadgeText}>PRO</Text>
+            <Text style={styles.proBadgeText}>{t.common.pro}</Text>
           </View>
         ) : onOpenPaywall ? (
           <Pressable
@@ -176,7 +177,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.upgradeButtonText}>Pro&apos;ya Geç</Text>
+            <Text style={styles.upgradeButtonText}>{t.common.upgradeToPro}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -184,37 +185,45 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* Monthly & Yearly Projection Summary Card */}
       <View style={styles.summaryCard}>
         <View style={styles.summaryHeaderRow}>
-          <Text style={styles.summaryLabel}>Aylık Tahmini Toplam</Text>
+          <Text style={[styles.summaryLabel, rtlText]}>
+            {t.home.monthlyTotalLabel}
+          </Text>
           <View style={styles.activeCountPill}>
             <Text style={styles.activeCountText}>
-              {activeSubscriptions.length} aktif
+              {formatText(t.home.activeCount, {
+                count: activeSubscriptions.length,
+              })}
             </Text>
           </View>
         </View>
 
-        <Text style={styles.monthlyAmount}>
-          {formatCurrency(monthlyTotal, primaryCurrency)}
+        <Text style={[styles.monthlyAmount, rtlText]}>
+          {formatCurrency(monthlyTotal, primaryCurrency, intlLocale)}
         </Text>
 
         <View style={styles.summaryDivider} />
 
         <View style={styles.projectionRow}>
-          <View>
-            <Text style={styles.projectionLabel}>Yıllık Projeksiyon</Text>
-            <Text style={styles.projectionHint}>
-              Aktif aboneliklerin 12 aylık toplamı
+          <View style={styles.projectionTextBlock}>
+            <Text style={[styles.projectionLabel, rtlText]}>
+              {t.home.yearlyProjection}
+            </Text>
+            <Text style={[styles.projectionHint, rtlText]}>
+              {t.home.yearlyProjectionHint}
             </Text>
           </View>
           <Text style={styles.projectionAmount}>
-            {formatCurrency(yearlyProjection, primaryCurrency)}
+            {formatCurrency(yearlyProjection, primaryCurrency, intlLocale)}
           </Text>
         </View>
       </View>
 
       {/* Upcoming 14-Day Payments Section */}
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Yaklaşan Ödemeler</Text>
-        <Text style={styles.sectionMeta}>Önümüzdeki 14 gün</Text>
+        <Text style={[styles.sectionTitle, rtlText]}>
+          {t.home.upcomingTitle}
+        </Text>
+        <Text style={styles.sectionMeta}>{t.home.upcomingWindow}</Text>
       </View>
 
       {upcomingItems.length === 0 ? (
@@ -222,10 +231,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <View style={styles.emptyIconCircle}>
             <Text style={styles.emptyIconText}>✓</Text>
           </View>
-          <Text style={styles.emptyTitle}>Yakın zamanda ödeme görünmüyor</Text>
-          <Text style={styles.emptySubtitle}>
-            Önümüzdeki 14 gün içinde yenilenecek aktif bir aboneliğin yok.
-          </Text>
+          <Text style={styles.emptyTitle}>{t.home.emptyTitle}</Text>
+          <Text style={styles.emptySubtitle}>{t.home.emptySubtitle}</Text>
         </View>
       ) : (
         <View style={styles.listContainer}>
@@ -252,12 +259,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <View style={styles.cardBody}>
                   <View style={styles.cardTopRow}>
                     <View style={styles.titleBlock}>
-                      <Text style={styles.subName} numberOfLines={1}>
+                      <Text style={[styles.subName, rtlText]} numberOfLines={1}>
                         {subscription.name}
                       </Text>
-                      <Text style={styles.subMeta} numberOfLines={1}>
-                        {subscription.category || 'Genel'} ·{' '}
-                        {CYCLE_LABELS[subscription.billingCycle]}
+                      <Text style={[styles.subMeta, rtlText]} numberOfLines={1}>
+                        {subscription.category || t.common.general} ·{' '}
+                        {t.cycles[subscription.billingCycle]}
                       </Text>
                     </View>
 
@@ -265,7 +272,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       <Text style={styles.subAmount}>
                         {formatCurrency(
                           subscription.amount,
-                          subscription.currency
+                          subscription.currency,
+                          intlLocale
                         )}
                       </Text>
                       <View
@@ -292,15 +300,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   </View>
 
                   <View style={styles.cardActionRow}>
-                    <Text style={styles.dateText}>
-                      Yenileme: {subscription.nextBillingDate}
+                    <Text
+                      style={[styles.dateText, rtlText]}
+                      numberOfLines={1}
+                    >
+                      {formatText(t.home.renewalLabel, {
+                        date: formatDate(subscription.nextBillingDate),
+                      })}
                     </Text>
 
                     <Pressable
                       onPress={() => handleAdvanceCycle(subscription.id)}
                       disabled={advancingId !== null}
                       accessibilityRole="button"
-                      accessibilityLabel={`${subscription.name} ödendi olarak işaretle`}
+                      accessibilityLabel={formatText(
+                        t.home.markPaidAccessibility,
+                        { name: subscription.name }
+                      )}
                       style={({ pressed }) => [
                         styles.paidButton,
                         advancingId !== null && styles.buttonDisabled,
@@ -310,8 +326,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       {isAdvancing ? (
                         <ActivityIndicator size="small" color={COLORS.accent} />
                       ) : (
-                        <Text style={styles.paidButtonText}>
-                          ✓ Ödendi / Döngüyü İlerlet
+                        <Text style={styles.paidButtonText} numberOfLines={1}>
+                          {t.home.markPaidButton}
                         </Text>
                       )}
                     </Pressable>
@@ -447,6 +463,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
+  },
+  projectionTextBlock: {
+    flex: 1,
   },
   projectionLabel: {
     color: COLORS.textPrimary,
@@ -607,6 +626,7 @@ const styles = StyleSheet.create({
   dateText: {
     color: COLORS.textMuted,
     fontSize: 12,
+    flex: 1,
   },
   paidButton: {
     backgroundColor: COLORS.accentSoft,
@@ -618,6 +638,7 @@ const styles = StyleSheet.create({
     minHeight: 32,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   paidButtonText: {
     color: COLORS.accent,
@@ -629,6 +650,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  rtlText: {
+    writingDirection: 'rtl',
+    textAlign: 'right',
   },
 });
 

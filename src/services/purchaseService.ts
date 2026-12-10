@@ -1,198 +1,585 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
+import Purchases, {
+  CustomerInfo,
+  isPurchasesError,
+  LOG_LEVEL,
+  PACKAGE_TYPE,
+  PURCHASES_ERROR_CODE,
+  PurchasesPackage,
+} from 'react-native-purchases';
+
+import { getTranslations, LanguageCode } from '../i18n';
+
+export const PRO_ENTITLEMENT_ID = 'pro_access';
+export const PRO_CACHE_STORAGE_KEY = '@nullday_pro_cache_v1';
+
+// Public RevenueCat iOS SDK key for Nullday (com.yusufebasar.nullday, App Store ID 6844971440).
+const REVENUECAT_IOS_PUBLIC_API_KEY = 'appl_qUfsTsKiDygwSnSsAyodXygKIdJ';
+
+const INVALID_KEY_MARKERS = ['test_', 'your_', 'placeholder', 'example', 'changeme'];
+
+export class PurchaseUserFacingError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PurchaseUserFacingError';
+  }
+}
 
 export const PLAN_IDS = {
-  MONTHLY: 'renewo_pro_monthly',
-  YEARLY: 'renewo_pro_yearly',
-  LIFETIME: 'renewo_pro_lifetime',
+  MONTHLY: 'nullday_pro_monthly',
+  YEARLY: 'nullday_pro_yearly',
+  LIFETIME: 'nullday_pro_lifetime',
 } as const;
 
 export type PlanId = (typeof PLAN_IDS)[keyof typeof PLAN_IDS];
 
-export const PRO_STORAGE_KEY = '@renewo_pro_status_v1';
-
-export interface PlanOffering {
-  id: PlanId;
-  title: string;
-  description: string;
-  price: string;
-  periodLabel: string;
-  badge?: string;
-  savingsBadge?: string;
-  isRecommended?: boolean;
-}
-
-export interface PurchaseResult {
-  success: boolean;
+export interface ProEntitlementState {
   isPro: boolean;
-  planId: PlanId;
+  activeProductId: string | null;
+  expirationDate: string | null;
+  willRenew: boolean;
+  isDebugOverride: boolean;
 }
 
-export interface RestoreResult {
+export interface PurchaseOutcome {
+  status: 'success' | 'cancelled' | 'error';
+  entitlement: ProEntitlementState;
+  errorMessage?: string;
+}
+
+export interface RestoreOutcome {
   restored: boolean;
-  isPro: boolean;
+  entitlement: ProEntitlementState;
+  errorMessage?: string;
 }
 
-interface StoredProState {
+interface CachedProRecord {
   isPro: boolean;
-  activePlanId: string | null;
+  activeProductId: string | null;
+  expirationDate: string | null;
+  willRenew: boolean;
+  isDebugOverride: boolean;
   updatedAt: string;
-  isDebugOverride?: boolean;
 }
 
-const VALID_PLAN_IDS: ReadonlySet<string> = new Set<string>(
-  Object.values(PLAN_IDS)
-);
+const DEFAULT_ENTITLEMENT: ProEntitlementState = {
+  isPro: false,
+  activeProductId: null,
+  expirationDate: null,
+  willRenew: false,
+  isDebugOverride: false,
+};
 
-function isValidPlanId(planId: string): planId is PlanId {
-  return VALID_PLAN_IDS.has(planId);
+let isRevenueCatConfigured = false;
+
+function isValidRevenueCatApiKey(
+  rawKey: string | undefined,
+  platform: 'ios' | 'android'
+): rawKey is string {
+  const trimmed = rawKey?.trim();
+  if (!trimmed || trimmed.length < 12) {
+    return false;
+  }
+
+  const lower = trimmed.toLowerCase();
+  if (INVALID_KEY_MARKERS.some((marker) => lower.includes(marker))) {
+    return false;
+  }
+
+  return platform === 'ios'
+    ? /^appl_[A-Za-z0-9]+$/.test(trimmed)
+    : /^goog_[A-Za-z0-9]+$/.test(trimmed);
 }
 
-async function readProState(): Promise<StoredProState> {
+function getRevenueCatApiKey(): string | null {
+  if (Platform.OS === 'ios') {
+    const envKey = process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY?.trim();
+    if (isValidRevenueCatApiKey(envKey, 'ios')) {
+      return envKey;
+    }
+
+    if (isValidRevenueCatApiKey(REVENUECAT_IOS_PUBLIC_API_KEY, 'ios')) {
+      return REVENUECAT_IOS_PUBLIC_API_KEY;
+    }
+
+    return null;
+  }
+
+  if (Platform.OS === 'android') {
+    const envKey = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY?.trim();
+    return isValidRevenueCatApiKey(envKey, 'android') ? envKey : null;
+  }
+
+  return null;
+}
+
+async function ensureConfigured(): Promise<boolean> {
+  if (isRevenueCatConfigured) {
+    return true;
+  }
+
   try {
-    const raw = await AsyncStorage.getItem(PRO_STORAGE_KEY);
+    const alreadyConfigured = await Purchases.isConfigured();
+    if (alreadyConfigured) {
+      isRevenueCatConfigured = true;
+      return true;
+    }
+  } catch {
+    return false;
+  }
+
+  return configurePurchases();
+}
+
+function extractEntitlementFromCustomerInfo(
+  customerInfo: CustomerInfo
+): ProEntitlementState {
+  const activeEntitlement =
+    customerInfo.entitlements.active[PRO_ENTITLEMENT_ID];
+
+  if (!activeEntitlement) {
+    return { ...DEFAULT_ENTITLEMENT };
+  }
+
+  return {
+    isPro: true,
+    activeProductId: activeEntitlement.productIdentifier ?? null,
+    expirationDate: activeEntitlement.expirationDate ?? null,
+    willRenew: Boolean(activeEntitlement.willRenew),
+    isDebugOverride: false,
+  };
+}
+
+async function writeProCache(state: ProEntitlementState): Promise<void> {
+  const record: CachedProRecord = {
+    isPro: state.isPro,
+    activeProductId: state.activeProductId,
+    expirationDate: state.expirationDate,
+    willRenew: state.willRenew,
+    isDebugOverride: __DEV__ ? state.isDebugOverride : false,
+    updatedAt: new Date().toISOString(),
+  };
+
+  try {
+    await AsyncStorage.setItem(PRO_CACHE_STORAGE_KEY, JSON.stringify(record));
+  } catch {
+    // Cache persistence failures should not interrupt purchase or launch flows.
+  }
+}
+
+/**
+ * Reads the last synchronized Pro entitlement from local AsyncStorage cache
+ * for instant startup rendering and offline resilience.
+ */
+export async function getCachedProState(): Promise<ProEntitlementState> {
+  try {
+    const raw = await AsyncStorage.getItem(PRO_CACHE_STORAGE_KEY);
     if (!raw) {
-      return { isPro: false, activePlanId: null, updatedAt: '' };
+      return { ...DEFAULT_ENTITLEMENT };
     }
 
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== 'object' || parsed === null) {
-      return { isPro: false, activePlanId: null, updatedAt: '' };
+      return { ...DEFAULT_ENTITLEMENT };
     }
 
     const record = parsed as Record<string, unknown>;
+    const isDebugOverride = Boolean(record.isDebugOverride);
+
+    // Never honor a cached debug override in production / release builds.
+    if (!__DEV__ && isDebugOverride) {
+      return { ...DEFAULT_ENTITLEMENT };
+    }
+
     return {
       isPro: Boolean(record.isPro),
-      activePlanId:
-        typeof record.activePlanId === 'string' ? record.activePlanId : null,
-      updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt : '',
-      isDebugOverride: Boolean(record.isDebugOverride),
+      activeProductId:
+        typeof record.activeProductId === 'string'
+          ? record.activeProductId
+          : null,
+      expirationDate:
+        typeof record.expirationDate === 'string'
+          ? record.expirationDate
+          : null,
+      willRenew: Boolean(record.willRenew),
+      isDebugOverride: __DEV__ ? isDebugOverride : false,
     };
   } catch {
-    return { isPro: false, activePlanId: null, updatedAt: '' };
+    return { ...DEFAULT_ENTITLEMENT };
   }
 }
 
-async function writeProState(state: StoredProState): Promise<void> {
-  await AsyncStorage.setItem(PRO_STORAGE_KEY, JSON.stringify(state));
-}
-
 /**
- * Returns the available Nullday Pro offerings with placeholder localized prices.
- *
- * TODO(StoreKit 2 / Native IAP): Replace placeholder metadata with live product
- * objects fetched via StoreKit 2 `Product.products(for:)` / Play Billing.
+ * Safely configures the RevenueCat SDK on launch using platform-specific
+ * EXPO_PUBLIC_REVENUECAT_* API keys. Safe to call repeatedly.
  */
-export function getOfferings(): PlanOffering[] {
-  return [
-    {
-      id: PLAN_IDS.YEARLY,
-      title: 'Yıllık Pro',
-      description: 'Aylık ~$1.25 eşdeğeri — en avantajlı seçenek, %50 tasarruf',
-      price: '$14.99',
-      periodLabel: '/ yıl',
-      badge: 'En Popüler',
-      savingsBadge: '%50 Tasarruf',
-      isRecommended: true,
-    },
-    {
-      id: PLAN_IDS.MONTHLY,
-      title: 'Aylık Pro',
-      description: 'Esnek aylık abonelik ($2.49 / ay), istediğin zaman iptal et',
-      price: '$2.49',
-      periodLabel: '/ ay',
-    },
-    {
-      id: PLAN_IDS.LIFETIME,
-      title: 'Ömür Boyu Pro',
-      description:
-        'Tek seferlik $29.99 ödeme ile tüm Pro özelliklere ömür boyu erişim',
-      price: '$29.99',
-      periodLabel: '(Tek Seferlik)',
-      badge: 'Tek Seferlik',
-    },
-  ];
-}
-
-/**
- * Persists Pro entitlement and active plan ID locally in AsyncStorage.
- *
- * TODO(StoreKit 2 / Native IAP):
- * 1. Trigger native purchase sheet (`Product.purchase()` on iOS StoreKit 2
- *    or `launchBillingFlow` on Android).
- * 2. Verify the signed JWS transaction / purchase receipt locally on-device.
- * 3. Finish the transaction (`transaction.finish()`) before unlocking Pro.
- */
-export async function purchasePlan(planId: string): Promise<PurchaseResult> {
-  if (!isValidPlanId(planId)) {
-    throw new Error(`Unsupported planId: "${planId}"`);
+export async function configurePurchases(): Promise<boolean> {
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') {
+    return false;
   }
 
-  // TODO(StoreKit 2 / Native IAP): Execute native purchase request here and
-  // verify entitlement before writing local cache.
-  const nextState: StoredProState = {
-    isPro: true,
-    activePlanId: planId,
-    updatedAt: new Date().toISOString(),
-    isDebugOverride: false,
-  };
+  if (isRevenueCatConfigured) {
+    return true;
+  }
 
-  await writeProState(nextState);
+  const apiKey = getRevenueCatApiKey();
+  const expectedPlatform = Platform.OS === 'ios' ? 'ios' : 'android';
+  if (!apiKey || !isValidRevenueCatApiKey(apiKey, expectedPlatform)) {
+    if (__DEV__) {
+      console.warn(
+        '[Nullday Purchases] Skipping RevenueCat configure: no valid public API key for this platform.'
+      );
+    }
+    return false;
+  }
 
-  return {
-    success: true,
-    isPro: true,
-    planId,
-  };
+  try {
+    await Purchases.setLogLevel(__DEV__ ? LOG_LEVEL.WARN : LOG_LEVEL.ERROR);
+
+    const alreadyConfigured = await Purchases.isConfigured();
+    if (!alreadyConfigured) {
+      Purchases.configure({ apiKey });
+    }
+
+    isRevenueCatConfigured = true;
+    return true;
+  } catch (error) {
+    if (__DEV__) {
+      console.warn(
+        '[Nullday Purchases] Failed to initialize RevenueCat native module:',
+        error
+      );
+    }
+    return false;
+  }
 }
 
 /**
- * Restores previously purchased Pro status.
- *
- * TODO(StoreKit 2 / Native IAP):
- * 1. Call `AppStore.sync()` and iterate `Transaction.currentEntitlements`.
- * 2. Update local AsyncStorage cache when an active entitlement is found.
+ * Refreshes Pro entitlement directly from RevenueCat (`Purchases.getCustomerInfo()`)
+ * using the `pro_access` entitlement and synchronizes `@nullday_pro_cache_v1`.
+ * Falls back to the offline cache when RevenueCat cannot be reached.
  */
-export async function restorePurchases(): Promise<RestoreResult> {
-  // TODO(StoreKit 2 / Native IAP): Sync entitlements with Apple App Store /
-  // Google Play Billing and reconcile with local storage.
-  const state = await readProState();
+export async function refreshProState(): Promise<ProEntitlementState> {
+  const cached = await getCachedProState();
+  if (__DEV__ && cached.isDebugOverride) {
+    return cached;
+  }
 
-  return {
-    restored: state.isPro,
-    isPro: state.isPro,
-  };
+  const configured = await ensureConfigured();
+  if (!configured) {
+    return cached;
+  }
+
+  try {
+    const customerInfo = await Purchases.getCustomerInfo();
+    const freshState = extractEntitlementFromCustomerInfo(customerInfo);
+    await writeProCache(freshState);
+    return freshState;
+  } catch {
+    return cached;
+  }
 }
 
 /**
- * Reads the persisted Pro status as a boolean.
+ * Subscribes to live RevenueCat customer info updates (renewals, cancellations,
+ * Family Sharing, Ask-to-Buy) and keeps the local cache synchronized.
+ */
+export function subscribeToCustomerInfoUpdates(
+  onUpdate: (state: ProEntitlementState) => void
+): () => void {
+  if (!isRevenueCatConfigured) {
+    return () => undefined;
+  }
+
+  const listener = (customerInfo: CustomerInfo) => {
+    const nextState = extractEntitlementFromCustomerInfo(customerInfo);
+    void writeProCache(nextState);
+    onUpdate(nextState);
+  };
+
+  try {
+    Purchases.addCustomerInfoUpdateListener(listener);
+  } catch {
+    return () => undefined;
+  }
+
+  return () => {
+    try {
+      Purchases.removeCustomerInfoUpdateListener(listener);
+    } catch {
+      // Ignore cleanup errors if the native module is unavailable.
+    }
+  };
+}
+
+export function isYearlyPackage(pkg: PurchasesPackage): boolean {
+  return (
+    pkg.packageType === PACKAGE_TYPE.ANNUAL ||
+    pkg.product.identifier === PLAN_IDS.YEARLY
+  );
+}
+
+export function isMonthlyPackage(pkg: PurchasesPackage): boolean {
+  return (
+    pkg.packageType === PACKAGE_TYPE.MONTHLY ||
+    pkg.product.identifier === PLAN_IDS.MONTHLY
+  );
+}
+
+export function isLifetimePackage(pkg: PurchasesPackage): boolean {
+  return (
+    pkg.packageType === PACKAGE_TYPE.LIFETIME ||
+    pkg.product.identifier === PLAN_IDS.LIFETIME
+  );
+}
+
+function getPackageSortRank(pkg: PurchasesPackage): number {
+  if (isYearlyPackage(pkg)) {
+    return 0;
+  }
+  if (isMonthlyPackage(pkg)) {
+    return 1;
+  }
+  if (isLifetimePackage(pkg)) {
+    return 2;
+  }
+  return 3;
+}
+
+/**
+ * Fetches live store packages from RevenueCat's current offering and orders
+ * them with Annual first, Monthly second, and Lifetime third.
+ */
+export async function fetchOfferingPackages(): Promise<PurchasesPackage[]> {
+  const translations = getTranslations();
+  const configured = await ensureConfigured();
+  if (!configured) {
+    throw new PurchaseUserFacingError(translations.purchases.notConfigured);
+  }
+
+  try {
+    const offerings = await Purchases.getOfferings();
+    const available = offerings.current?.availablePackages ?? [];
+
+    return [...available].sort(
+      (a, b) => getPackageSortRank(a) - getPackageSortRank(b)
+    );
+  } catch (error) {
+    if (__DEV__) {
+      console.warn('[Nullday Purchases] Failed to fetch RevenueCat offerings:', error);
+    }
+
+    if (isPurchasesError(error)) {
+      if (error.code === PURCHASES_ERROR_CODE.CONFIGURATION_ERROR) {
+        // Offerings/products are not yet live or attached in RevenueCat / App Store Connect.
+        // Return an empty list so PaywallModal shows the clean localized empty/retry state.
+        return [];
+      }
+
+      if (
+        error.code === PURCHASES_ERROR_CODE.NETWORK_ERROR ||
+        error.code === PURCHASES_ERROR_CODE.OFFLINE_CONNECTION_ERROR
+      ) {
+        throw new PurchaseUserFacingError(translations.purchases.errNetwork);
+      }
+
+      if (error.code === PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR) {
+        throw new PurchaseUserFacingError(translations.purchases.errStoreProblem);
+      }
+    }
+
+    throw new PurchaseUserFacingError(translations.paywall.loadErrorFallback);
+  }
+}
+
+function isUserCancelledError(error: unknown): boolean {
+  if (isPurchasesError(error)) {
+    return (
+      error.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR ||
+      Boolean(error.userCancelled)
+    );
+  }
+
+  if (typeof error === 'object' && error !== null) {
+    const candidate = error as { userCancelled?: unknown; code?: unknown };
+    return (
+      candidate.userCancelled === true ||
+      candidate.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR
+    );
+  }
+
+  return false;
+}
+
+function mapPurchaseErrorMessage(error: unknown): string {
+  const p = getTranslations().purchases;
+  if (isPurchasesError(error)) {
+    switch (error.code) {
+      case PURCHASES_ERROR_CODE.NETWORK_ERROR:
+      case PURCHASES_ERROR_CODE.OFFLINE_CONNECTION_ERROR:
+        return p.errNetwork;
+      case PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR:
+        return p.errPending;
+      case PURCHASES_ERROR_CODE.PRODUCT_ALREADY_PURCHASED_ERROR:
+        return p.errAlreadyPurchased;
+      case PURCHASES_ERROR_CODE.PURCHASE_NOT_ALLOWED_ERROR:
+        return p.errNotAllowed;
+      case PURCHASES_ERROR_CODE.STORE_PROBLEM_ERROR:
+        return p.errStoreProblem;
+      default:
+        return p.errGeneric;
+    }
+  }
+
+  return p.errGeneric;
+}
+
+/**
+ * Initiates an App Store / Google Play purchase via RevenueCat for the chosen
+ * package, handles user cancellation cleanly, and syncs the Pro entitlement.
+ */
+export async function purchasePackage(
+  pkg: PurchasesPackage
+): Promise<PurchaseOutcome> {
+  const configured = await ensureConfigured();
+  if (!configured) {
+    const cached = await getCachedProState();
+    return {
+      status: 'error',
+      entitlement: cached,
+      errorMessage: getTranslations().purchases.storeConnectError,
+    };
+  }
+
+  try {
+    const { customerInfo } = await Purchases.purchasePackage(pkg);
+    const entitlement = extractEntitlementFromCustomerInfo(customerInfo);
+    await writeProCache(entitlement);
+
+    if (!entitlement.isPro) {
+      return {
+        status: 'error',
+        entitlement,
+        errorMessage: getTranslations().purchases.purchaseNotActive,
+      };
+    }
+
+    return {
+      status: 'success',
+      entitlement,
+    };
+  } catch (error) {
+    const cached = await getCachedProState();
+    if (isUserCancelledError(error)) {
+      return {
+        status: 'cancelled',
+        entitlement: cached,
+      };
+    }
+
+    return {
+      status: 'error',
+      entitlement: cached,
+      errorMessage: mapPurchaseErrorMessage(error),
+    };
+  }
+}
+
+/**
+ * Restores previous App Store / Google Play purchases through RevenueCat and
+ * updates the local cache.
+ */
+export async function restorePurchases(): Promise<RestoreOutcome> {
+  const configured = await ensureConfigured();
+  if (!configured) {
+    const cached = await getCachedProState();
+    return {
+      restored: false,
+      entitlement: cached,
+      errorMessage: getTranslations().purchases.restoreConnectError,
+    };
+  }
+
+  try {
+    const customerInfo = await Purchases.restorePurchases();
+    const entitlement = extractEntitlementFromCustomerInfo(customerInfo);
+    await writeProCache(entitlement);
+
+    return {
+      restored: entitlement.isPro,
+      entitlement,
+    };
+  } catch (error) {
+    const cached = await getCachedProState();
+    return {
+      restored: false,
+      entitlement: cached,
+      errorMessage: mapPurchaseErrorMessage(error),
+    };
+  }
+}
+
+/**
+ * Convenience helper returning the verified Pro status boolean.
  */
 export async function getProStatus(): Promise<boolean> {
-  const state = await readProState();
+  const state = await refreshProState();
   return state.isPro;
 }
 
 /**
- * Reads the persisted active Pro plan identifier if Pro is active.
+ * Convenience helper returning the active store product ID if Pro is active.
  */
-export async function getActivePlanId(): Promise<PlanId | null> {
-  const state = await readProState();
-  if (!state.isPro || !state.activePlanId || !isValidPlanId(state.activePlanId)) {
-    return null;
-  }
-  return state.activePlanId;
+export async function getActivePlanId(): Promise<string | null> {
+  const state = await getCachedProState();
+  return state.isPro ? state.activeProductId : null;
 }
 
 /**
- * Developer/QA helper to toggle Pro entitlement with a single call.
+ * Formats a known App Store / RevenueCat product ID into a localized label.
  */
-export async function setDebugProOverride(enabled: boolean): Promise<boolean> {
-  const nextState: StoredProState = {
-    isPro: enabled,
-    activePlanId: enabled ? PLAN_IDS.YEARLY : null,
-    updatedAt: new Date().toISOString(),
+export function getPlanDisplayName(
+  productId: string | null,
+  language?: LanguageCode
+): string {
+  const p = getTranslations(language).purchases;
+  switch (productId) {
+    case PLAN_IDS.YEARLY:
+      return p.planYearly;
+    case PLAN_IDS.MONTHLY:
+      return p.planMonthly;
+    case PLAN_IDS.LIFETIME:
+      return p.planLifetime;
+    default:
+      return p.planDefault;
+  }
+}
+
+/**
+ * Development-only QA override to inspect Pro vs Free UI flows in local builds.
+ * Strictly disabled in release/production builds (`!__DEV__`).
+ */
+export async function setDebugProOverride(
+  enabled: boolean
+): Promise<ProEntitlementState> {
+  if (!__DEV__) {
+    return refreshProState();
+  }
+
+  if (!enabled) {
+    await writeProCache({ ...DEFAULT_ENTITLEMENT });
+    return refreshProState();
+  }
+
+  const overrideState: ProEntitlementState = {
+    isPro: true,
+    activeProductId: PLAN_IDS.YEARLY,
+    expirationDate: null,
+    willRenew: false,
     isDebugOverride: true,
   };
 
-  await writeProState(nextState);
-  return enabled;
+  await writeProCache(overrideState);
+  return overrideState;
 }

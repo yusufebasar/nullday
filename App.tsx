@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -14,6 +14,7 @@ import {
 import { PaywallModal } from './src/components/PaywallModal';
 import { SubscriptionFormModal } from './src/components/SubscriptionFormModal';
 import { useSubscriptionGate } from './src/hooks/useSubscriptionGate';
+import { I18nProvider, useI18n } from './src/i18n/I18nContext';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { SubscriptionsScreen } from './src/screens/SubscriptionsScreen';
@@ -22,9 +23,11 @@ import {
   syncAllReminders,
 } from './src/services/notificationService';
 import {
-  getActivePlanId,
-  getProStatus,
-  PlanId,
+  configurePurchases,
+  getCachedProState,
+  ProEntitlementState,
+  refreshProState,
+  subscribeToCustomerInfoUpdates,
 } from './src/services/purchaseService';
 import {
   advanceToNextCycle,
@@ -38,11 +41,13 @@ import { Subscription } from './src/types/subscription';
 
 type TabKey = 'home' | 'subscriptions' | 'settings';
 
-const TABS: readonly { key: TabKey; label: string; icon: string }[] = [
-  { key: 'home', label: 'Özet', icon: '◉' },
-  { key: 'subscriptions', label: 'Abonelikler', icon: '☰' },
-  { key: 'settings', label: 'Ayarlar', icon: '⚙' },
-];
+const INITIAL_ENTITLEMENT: ProEntitlementState = {
+  isPro: false,
+  activeProductId: null,
+  expirationDate: null,
+  willRenew: false,
+  isDebugOverride: false,
+};
 
 const COLORS = {
   background: '#0A0F14',
@@ -54,11 +59,13 @@ const COLORS = {
   textMuted: '#64748B',
 } as const;
 
-export default function App() {
+function AppContent() {
+  const { t, language, isLanguageLoaded } = useI18n();
+
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [isPro, setIsPro] = useState(false);
-  const [activePlanId, setActivePlanId] = useState<PlanId | null>(null);
+  const [entitlement, setEntitlement] =
+    useState<ProEntitlementState>(INITIAL_ENTITLEMENT);
   const [isHydrating, setIsHydrating] = useState(true);
 
   const [isFormVisible, setIsFormVisible] = useState(false);
@@ -68,20 +75,48 @@ export default function App() {
   const [isPaywallVisible, setIsPaywallVisible] = useState(false);
   const [paywallLimitReached, setPaywallLimitReached] = useState(false);
 
+  const subscriptionsRef = useRef<Subscription[]>([]);
+  subscriptionsRef.current = subscriptions;
+  const lastSyncedLanguageRef = useRef<string | null>(null);
+
+  const isPro = entitlement.isPro;
+
   const { activeCount, guardAction } = useSubscriptionGate(
     subscriptions,
     isPro
   );
 
+  const tabs = useMemo(
+    () =>
+      [
+        { key: 'home', label: t.tabs.overview, icon: '◉' },
+        { key: 'subscriptions', label: t.tabs.subscriptions, icon: '☰' },
+        { key: 'settings', label: t.tabs.settings, icon: '⚙' },
+      ] as const,
+    [t]
+  );
+
+  // Sync local notification reminder text after initial hydration & language load,
+  // and re-sync whenever the user switches language.
+  useEffect(() => {
+    if (!isLanguageLoaded || isHydrating) {
+      return;
+    }
+    if (lastSyncedLanguageRef.current !== language) {
+      lastSyncedLanguageRef.current = language;
+      void syncAllReminders(subscriptionsRef.current).catch(() => undefined);
+    }
+  }, [language, isLanguageLoaded, isHydrating]);
+
   useEffect(() => {
     let isMounted = true;
+    let unsubscribeCustomerInfo: (() => void) | null = null;
 
     async function bootstrap() {
       try {
-        const [loadedSubscriptions, proStatus, planId] = await Promise.all([
+        const [loadedSubscriptions, cachedPro] = await Promise.all([
           loadSubscriptions(),
-          getProStatus(),
-          getActivePlanId(),
+          getCachedProState(),
         ]);
 
         if (!isMounted) {
@@ -89,10 +124,24 @@ export default function App() {
         }
 
         setSubscriptions(loadedSubscriptions);
-        setIsPro(proStatus);
-        setActivePlanId(planId);
+        setEntitlement(cachedPro);
+        setIsHydrating(false);
 
-        await syncAllReminders(loadedSubscriptions).catch(() => undefined);
+        const configured = await configurePurchases();
+        if (isMounted && configured) {
+          unsubscribeCustomerInfo = subscribeToCustomerInfoUpdates(
+            (updated) => {
+              if (isMounted) {
+                setEntitlement(updated);
+              }
+            }
+          );
+
+          const verifiedPro = await refreshProState();
+          if (isMounted) {
+            setEntitlement(verifiedPro);
+          }
+        }
       } finally {
         if (isMounted) {
           setIsHydrating(false);
@@ -104,6 +153,7 @@ export default function App() {
 
     return () => {
       isMounted = false;
+      unsubscribeCustomerInfo?.();
     };
   }, []);
 
@@ -185,40 +235,22 @@ export default function App() {
     await syncAllReminders([]).catch(() => undefined);
   }, []);
 
-  const handlePurchaseSuccess = useCallback((planId: string) => {
-    setIsPro(true);
-    setActivePlanId(planId as PlanId);
-    setIsPaywallVisible(false);
-    setPaywallLimitReached(false);
-  }, []);
-
-  const handleRestoreSuccess = useCallback(async () => {
-    const [proStatus, planId] = await Promise.all([
-      getProStatus(),
-      getActivePlanId(),
-    ]);
-    setIsPro(proStatus);
-    setActivePlanId(planId);
-    if (proStatus) {
-      setIsPaywallVisible(false);
-      setPaywallLimitReached(false);
-    }
-  }, []);
-
-  const handleProStatusChange = useCallback(
-    (nextIsPro: boolean, nextPlanId: PlanId | null) => {
-      setIsPro(nextIsPro);
-      setActivePlanId(nextPlanId);
+  const handleEntitlementChange = useCallback(
+    (nextEntitlement: ProEntitlementState) => {
+      setEntitlement(nextEntitlement);
+      if (nextEntitlement.isPro) {
+        setPaywallLimitReached(false);
+      }
     },
     []
   );
 
-  if (isHydrating) {
+  if (isHydrating || !isLanguageLoaded) {
     return (
       <SafeAreaView style={styles.loadingScreen}>
         <StatusBar style="light" />
         <ActivityIndicator size="large" color={COLORS.accent} />
-        <Text style={styles.loadingText}>Nullday hazırlanıyor...</Text>
+        <Text style={styles.loadingText}>{t.loading.preparingApp}</Text>
       </SafeAreaView>
     );
   }
@@ -250,11 +282,10 @@ export default function App() {
 
         {activeTab === 'settings' ? (
           <SettingsScreen
-            isPro={isPro}
-            activePlanId={activePlanId}
+            entitlement={entitlement}
             activeSubscriptionCount={activeCount}
             onOpenPaywall={handleOpenUpgradePaywall}
-            onProStatusChange={handleProStatusChange}
+            onEntitlementChange={handleEntitlementChange}
             onSyncReminders={handleSyncReminders}
             onResetAllData={handleResetAllData}
           />
@@ -263,7 +294,7 @@ export default function App() {
 
       {/* Bottom 3-Tab Navigation Bar */}
       <View style={styles.tabBar}>
-        {TABS.map((tab) => {
+        {tabs.map((tab) => {
           const isSelected = activeTab === tab.key;
           return (
             <Pressable
@@ -317,14 +348,19 @@ export default function App() {
       <PaywallModal
         visible={isPaywallVisible}
         onClose={() => setIsPaywallVisible(false)}
-        onPurchaseSuccess={handlePurchaseSuccess}
-        onRestoreSuccess={() => {
-          void handleRestoreSuccess();
-        }}
+        onEntitlementChange={handleEntitlementChange}
         limitReached={paywallLimitReached}
         activeCount={activeCount}
       />
     </SafeAreaView>
+  );
+}
+
+export default function App() {
+  return (
+    <I18nProvider>
+      <AppContent />
+    </I18nProvider>
   );
 }
 

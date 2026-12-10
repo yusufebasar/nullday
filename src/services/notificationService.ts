@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { getTranslations, interpolate } from '../i18n';
 import { Subscription } from '../types/subscription';
 import { getNextBillingDate } from '../utils/billing';
 
@@ -29,8 +30,9 @@ async function ensureAndroidNotificationChannel(): Promise<void> {
     return;
   }
 
+  const t = getTranslations();
   await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
-    name: 'Abonelik Hatırlatıcıları',
+    name: t.notifications.channelName,
     importance: Notifications.AndroidImportance.HIGH,
     vibrationPattern: [0, 250, 250, 250],
     lightColor: '#60A5FA',
@@ -159,11 +161,17 @@ export async function scheduleSubscriptionReminder(
     return null;
   }
 
+  const t = getTranslations();
   const identifier = await Notifications.scheduleNotificationAsync({
     identifier: getReminderIdentifier(sub.id),
     content: {
-      title: `Nullday: ${sub.name} Yenilemesi Yaklaşıyor`,
-      body: `${sub.name} aboneliğin ${sub.remindDaysBefore} gün sonra yenilenecek (${sub.amount} ${sub.currency}).`,
+      title: interpolate(t.notifications.reminderTitle, { name: sub.name }),
+      body: interpolate(t.notifications.reminderBody, {
+        name: sub.name,
+        days: sub.remindDaysBefore,
+        amount: sub.amount,
+        currency: sub.currency,
+      }),
       sound: 'default',
       data: {
         subscriptionId: sub.id,

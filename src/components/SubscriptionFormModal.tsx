@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -13,6 +14,7 @@ import {
   View,
 } from 'react-native';
 
+import { useI18n } from '../i18n/I18nContext';
 import {
   BillingCycle,
   DEFAULT_CURRENCY,
@@ -22,6 +24,7 @@ import {
   SubscriptionTemplate,
 } from '../types/subscription';
 import { getNextBillingDate } from '../utils/billing';
+import { CalendarDatePickerModal } from './CalendarDatePickerModal';
 
 export interface SubscriptionFormModalProps {
   visible: boolean;
@@ -48,13 +51,6 @@ const COLORS = {
 } as const;
 
 const CURRENCY_OPTIONS = ['₺', '$', '€', '£'] as const;
-
-const BILLING_CYCLE_OPTIONS: readonly { value: BillingCycle; label: string }[] =
-  [
-    { value: 'weekly', label: 'Haftalık' },
-    { value: 'monthly', label: 'Aylık' },
-    { value: 'yearly', label: 'Yıllık' },
-  ];
 
 const ACCENT_PALETTE = [
   '#2EF2C5',
@@ -108,10 +104,11 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
   onSave,
   onDelete,
 }) => {
+  const { t, formatText, formatDate, isRTL } = useI18n();
   const isEditing = initialSubscription !== null;
 
   const [name, setName] = useState('');
-  const [category, setCategory] = useState('Eğlence');
+  const [category, setCategory] = useState(t.categories.entertainment);
   const [amountInput, setAmountInput] = useState('');
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
@@ -123,6 +120,14 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
   const [accentColor, setAccentColor] = useState<string>(ACCENT_PALETTE[0]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDatePickerVisible, setIsDatePickerVisible] = useState(false);
+
+  const billingCycleOptions: readonly { value: BillingCycle; label: string }[] =
+    [
+      { value: 'weekly', label: t.cycles.weekly },
+      { value: 'monthly', label: t.cycles.monthly },
+      { value: 'yearly', label: t.cycles.yearly },
+    ];
 
   useEffect(() => {
     if (!visible) {
@@ -131,48 +136,70 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
 
     setErrorMessage(null);
     setIsSaving(false);
+    setIsDatePickerVisible(false);
 
     if (initialSubscription) {
+      const candidateDate = initialSubscription.nextBillingDate.slice(0, 10);
+      const formattedInitialDate = isValidDateIso(candidateDate)
+        ? candidateDate
+        : getNextBillingDate(
+            getLocalTodayIso(),
+            initialSubscription.billingCycle
+          );
       setName(initialSubscription.name);
       setCategory(initialSubscription.category);
       setAmountInput(String(initialSubscription.amount));
       setCurrency(initialSubscription.currency || DEFAULT_CURRENCY);
       setBillingCycle(initialSubscription.billingCycle);
-      setNextBillingDate(initialSubscription.nextBillingDate.slice(0, 10));
+      setNextBillingDate(formattedInitialDate);
       setRemindDaysBefore(initialSubscription.remindDaysBefore);
       setIsActive(initialSubscription.isActive);
       setAccentColor(initialSubscription.accentColor || ACCENT_PALETTE[0]);
     } else {
       const todayIso = getLocalTodayIso();
+      const defaultNextDate = getNextBillingDate(todayIso, 'monthly');
       setName('');
-      setCategory('Eğlence');
+      setCategory(t.categories.entertainment);
       setAmountInput('');
       setCurrency(DEFAULT_CURRENCY);
       setBillingCycle('monthly');
-      setNextBillingDate(getNextBillingDate(todayIso, 'monthly'));
+      setNextBillingDate(defaultNextDate);
       setRemindDaysBefore(3);
       setIsActive(true);
       setAccentColor(ACCENT_PALETTE[0]);
     }
-  }, [visible, initialSubscription]);
+  }, [visible, initialSubscription, t.categories.entertainment]);
 
   const handleApplyTemplate = (template: SubscriptionTemplate) => {
     setName(template.name);
-    setCategory(template.category);
+    setCategory(t.categories[template.categoryKey]);
     setAccentColor(template.accentColor);
     setBillingCycle(template.defaultBillingCycle);
     setErrorMessage(null);
   };
 
+  const handleOpenDatePicker = () => {
+    Keyboard.dismiss();
+    setIsDatePickerVisible(true);
+  };
+
+  const handleSelectDate = (isoDate: string) => {
+    setNextBillingDate(isoDate);
+    if (errorMessage) {
+      setErrorMessage(null);
+    }
+  };
+
   const handleQuickDate = (mode: 'today' | 'nextMonth' | 'nextYear') => {
     const todayIso = getLocalTodayIso();
-    if (mode === 'today') {
-      setNextBillingDate(todayIso);
-    } else if (mode === 'nextMonth') {
-      setNextBillingDate(getNextBillingDate(todayIso, 'monthly'));
-    } else {
-      setNextBillingDate(getNextBillingDate(todayIso, 'yearly'));
-    }
+    const resolvedDate =
+      mode === 'today'
+        ? todayIso
+        : mode === 'nextMonth'
+          ? getNextBillingDate(todayIso, 'monthly')
+          : getNextBillingDate(todayIso, 'yearly');
+
+    setNextBillingDate(resolvedDate);
     setErrorMessage(null);
   };
 
@@ -183,26 +210,26 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
 
     const trimmedName = name.trim();
     if (trimmedName.length === 0) {
-      setErrorMessage('Lütfen bir abonelik adı girin.');
+      setErrorMessage(t.form.errorNameRequired);
       return;
     }
 
     const parsedAmount = Number(amountInput.trim().replace(',', '.'));
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setErrorMessage('Lütfen sıfırdan büyük geçerli bir tutar girin.');
+      setErrorMessage(t.form.errorAmountInvalid);
       return;
     }
 
     const trimmedDate = nextBillingDate.trim();
     if (!isValidDateIso(trimmedDate)) {
-      setErrorMessage('Tarihi YYYY-AA-GG formatında girin (ör. 2026-12-25).');
+      setErrorMessage(t.form.errorDateInvalid);
       return;
     }
 
     const subscription: Subscription = {
       id: initialSubscription?.id ?? createSubscriptionId(),
       name: trimmedName,
-      category: category.trim() || 'Genel',
+      category: category.trim() || t.common.general,
       amount: parsedAmount,
       currency,
       billingCycle,
@@ -227,12 +254,14 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
     }
 
     Alert.alert(
-      'Aboneliği Sil',
-      `"${initialSubscription.name}" aboneliğini kalıcı olarak silmek istiyor musun?`,
+      t.form.deleteConfirmTitle,
+      formatText(t.form.deleteConfirmMessage, {
+        name: initialSubscription.name,
+      }),
       [
-        { text: 'Vazgeç', style: 'cancel' },
+        { text: t.common.cancel, style: 'cancel' },
         {
-          text: 'Sil',
+          text: t.common.delete,
           style: 'destructive',
           onPress: () => {
             void onDelete(initialSubscription.id);
@@ -241,6 +270,10 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
       ]
     );
   };
+
+  const readableDate = isValidDateIso(nextBillingDate)
+    ? formatDate(nextBillingDate)
+    : null;
 
   return (
     <Modal
@@ -256,14 +289,14 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
       >
         <View style={styles.sheet}>
           <View style={styles.header}>
-            <Text style={styles.headerTitle}>
-              {isEditing ? 'Aboneliği Düzenle' : 'Yeni Abonelik Ekle'}
+            <Text style={[styles.headerTitle, isRTL && styles.rtlText]}>
+              {isEditing ? t.form.editTitle : t.form.addTitle}
             </Text>
             <Pressable
               onPress={onClose}
               disabled={isSaving}
               accessibilityRole="button"
-              accessibilityLabel="Kapat"
+              accessibilityLabel={t.common.close}
               style={({ pressed }) => [
                 styles.closeButton,
                 pressed && styles.pressed,
@@ -280,7 +313,9 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
           >
             {!isEditing ? (
               <View style={styles.fieldGroup}>
-                <Text style={styles.fieldLabel}>Popüler Servisler</Text>
+                <Text style={[styles.fieldLabel, isRTL && styles.rtlText]}>
+                  {t.form.popularServices}
+                </Text>
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -312,29 +347,35 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
             ) : null}
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Abonelik Adı</Text>
+              <Text style={[styles.fieldLabel, isRTL && styles.rtlText]}>
+                {t.form.nameLabel}
+              </Text>
               <TextInput
                 value={name}
                 onChangeText={setName}
-                placeholder="Örn. Netflix, Spotify, iCloud+"
+                placeholder={t.form.namePlaceholder}
                 placeholderTextColor={COLORS.textMuted}
-                style={styles.input}
+                style={[styles.input, isRTL && styles.rtlText]}
               />
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Kategori</Text>
+              <Text style={[styles.fieldLabel, isRTL && styles.rtlText]}>
+                {t.form.categoryLabel}
+              </Text>
               <TextInput
                 value={category}
                 onChangeText={setCategory}
-                placeholder="Örn. Eğlence, Müzik, Bulut"
+                placeholder={t.form.categoryPlaceholder}
                 placeholderTextColor={COLORS.textMuted}
-                style={styles.input}
+                style={[styles.input, isRTL && styles.rtlText]}
               />
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Tutar ve Para Birimi</Text>
+              <Text style={[styles.fieldLabel, isRTL && styles.rtlText]}>
+                {t.form.amountLabel}
+              </Text>
               <View style={styles.amountRow}>
                 <TextInput
                   value={amountInput}
@@ -372,9 +413,11 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Ödeme Döngüsü</Text>
+              <Text style={[styles.fieldLabel, isRTL && styles.rtlText]}>
+                {t.form.billingCycleLabel}
+              </Text>
               <View style={styles.segmentedRow}>
-                {BILLING_CYCLE_OPTIONS.map((option) => {
+                {billingCycleOptions.map((option) => {
                   const selected = billingCycle === option.value;
                   return (
                     <Pressable
@@ -386,6 +429,7 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
                       ]}
                     >
                       <Text
+                        numberOfLines={1}
                         style={[
                           styles.segmentText,
                           selected && styles.chipTextSelected,
@@ -400,42 +444,62 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>
-                Sonraki Ödeme Tarihi (YYYY-AA-GG)
+              <Text style={[styles.fieldLabel, isRTL && styles.rtlText]}>
+                {t.form.nextBillingDateLabel}
               </Text>
-              <TextInput
-                value={nextBillingDate}
-                onChangeText={setNextBillingDate}
-                placeholder="2026-12-31"
-                placeholderTextColor={COLORS.textMuted}
-                autoCapitalize="none"
-                autoCorrect={false}
-                style={styles.input}
-              />
+              <Pressable
+                onPress={handleOpenDatePicker}
+                accessibilityRole="button"
+                accessibilityLabel={t.form.openCalendarAccessibility}
+                style={({ pressed }) => [
+                  styles.dateTrigger,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <View style={styles.dateTriggerLeft}>
+                  <Text style={styles.dateIsoText}>{nextBillingDate}</Text>
+                  {readableDate ? (
+                    <Text style={styles.dateReadableText} numberOfLines={1}>
+                      {readableDate}
+                    </Text>
+                  ) : null}
+                </View>
+                <View style={styles.calendarBadge}>
+                  <Text style={styles.calendarBadgeText} numberOfLines={1}>
+                    {t.form.calendarBadge}
+                  </Text>
+                </View>
+              </Pressable>
               <View style={styles.quickDateRow}>
                 <Pressable
                   onPress={() => handleQuickDate('today')}
                   style={styles.quickDatePill}
                 >
-                  <Text style={styles.quickDateText}>Bugün</Text>
+                  <Text style={styles.quickDateText}>{t.form.quickToday}</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => handleQuickDate('nextMonth')}
                   style={styles.quickDatePill}
                 >
-                  <Text style={styles.quickDateText}>+1 Ay</Text>
+                  <Text style={styles.quickDateText}>
+                    {t.form.quickNextMonth}
+                  </Text>
                 </Pressable>
                 <Pressable
                   onPress={() => handleQuickDate('nextYear')}
                   style={styles.quickDatePill}
                 >
-                  <Text style={styles.quickDateText}>+1 Yıl</Text>
+                  <Text style={styles.quickDateText}>
+                    {t.form.quickNextYear}
+                  </Text>
                 </Pressable>
               </View>
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Hatırlatma Zamanı</Text>
+              <Text style={[styles.fieldLabel, isRTL && styles.rtlText]}>
+                {t.form.remindLabel}
+              </Text>
               <View style={styles.segmentedRow}>
                 {REMIND_DAYS_OPTIONS.map((days) => {
                   const selected = remindDaysBefore === days;
@@ -449,12 +513,13 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
                       ]}
                     >
                       <Text
+                        numberOfLines={1}
                         style={[
                           styles.segmentText,
                           selected && styles.chipTextSelected,
                         ]}
                       >
-                        {days} gün önce
+                        {formatText(t.form.remindDaysBefore, { days })}
                       </Text>
                     </Pressable>
                   );
@@ -463,7 +528,9 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>Kart Vurgu Rengi</Text>
+              <Text style={[styles.fieldLabel, isRTL && styles.rtlText]}>
+                {t.form.accentColorLabel}
+              </Text>
               <View style={styles.colorRow}>
                 {ACCENT_PALETTE.map((hex) => {
                   const selected = accentColor === hex;
@@ -484,11 +551,14 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
 
             {isEditing ? (
               <View style={styles.switchRow}>
-                <View>
-                  <Text style={styles.switchTitle}>Abonelik Aktif</Text>
-                  <Text style={styles.switchSubtitle}>
-                    Pasif abonelikler aylık toplamdan ve hatırlatıcılardan
-                    çıkarılır.
+                <View style={styles.switchTextBlock}>
+                  <Text style={[styles.switchTitle, isRTL && styles.rtlText]}>
+                    {t.form.activeSwitchTitle}
+                  </Text>
+                  <Text
+                    style={[styles.switchSubtitle, isRTL && styles.rtlText]}
+                  >
+                    {t.form.activeSwitchSubtitle}
                   </Text>
                 </View>
                 <Switch
@@ -507,7 +577,9 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
 
           <View style={styles.footer}>
             <Pressable
-              onPress={handleSave}
+              onPress={() => {
+                void handleSave();
+              }}
               disabled={isSaving}
               accessibilityRole="button"
               style={({ pressed }) => [
@@ -517,7 +589,7 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
               ]}
             >
               <Text style={styles.saveButtonText}>
-                {isEditing ? 'Değişiklikleri Kaydet' : 'Aboneliği Kaydet'}
+                {isEditing ? t.form.saveChanges : t.form.saveNew}
               </Text>
             </Pressable>
 
@@ -531,12 +603,21 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
                   pressed && !isSaving && styles.pressed,
                 ]}
               >
-                <Text style={styles.deleteButtonText}>Aboneliği Sil</Text>
+                <Text style={styles.deleteButtonText}>
+                  {t.form.deleteButton}
+                </Text>
               </Pressable>
             ) : null}
           </View>
         </View>
       </KeyboardAvoidingView>
+
+      <CalendarDatePickerModal
+        visible={isDatePickerVisible}
+        value={nextBillingDate}
+        onSelectDate={handleSelectDate}
+        onClose={() => setIsDatePickerVisible(false)}
+      />
     </Modal>
   );
 };
@@ -562,12 +643,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 12,
     marginBottom: 16,
   },
   headerTitle: {
+    flex: 1,
     color: COLORS.textPrimary,
     fontSize: 20,
     fontWeight: '800',
+  },
+  rtlText: {
+    writingDirection: 'rtl',
+    textAlign: 'right',
   },
   closeButton: {
     width: 34,
@@ -635,6 +722,48 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     height: 48,
   },
+  dateTrigger: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingHorizontal: 14,
+    height: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  dateTriggerLeft: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 8,
+    flex: 1,
+  },
+  dateIsoText: {
+    color: COLORS.textPrimary,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  dateReadableText: {
+    color: COLORS.textMuted,
+    fontSize: 12.5,
+    fontWeight: '600',
+    flexShrink: 1,
+  },
+  calendarBadge: {
+    backgroundColor: COLORS.accentSoft,
+    borderWidth: 1,
+    borderColor: COLORS.accentBorder,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  calendarBadgeText: {
+    color: COLORS.accent,
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
   amountRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -673,12 +802,13 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
+    paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
   segmentText: {
     color: COLORS.textSecondary,
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '600',
   },
   chipSelected: {
@@ -691,6 +821,7 @@ const styles = StyleSheet.create({
   },
   quickDateRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   quickDatePill: {
@@ -731,6 +862,9 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     padding: 14,
   },
+  switchTextBlock: {
+    flex: 1,
+  },
   switchTitle: {
     color: COLORS.textPrimary,
     fontSize: 14,
@@ -740,7 +874,6 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontSize: 12,
     marginTop: 2,
-    maxWidth: 230,
   },
   errorText: {
     color: COLORS.danger,

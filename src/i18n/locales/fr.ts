@@ -1,0 +1,362 @@
+import { Translations } from '../types';
+
+export const fr: Translations = {
+  common: {
+    close: 'Fermer',
+    cancel: 'Annuler',
+    save: 'Enregistrer',
+    delete: 'Supprimer',
+    general: 'Général',
+    active: 'Actif',
+    paused: 'En pause',
+    pro: 'PRO',
+    proActive: 'PRO ACTIF',
+    free: 'GRATUIT',
+    all: 'Tous',
+    upgradeToPro: 'Passer Pro',
+    retry: 'Réessayer',
+  },
+  tabs: {
+    overview: 'Aperçu',
+    subscriptions: 'Abonnements',
+    settings: 'Réglages',
+  },
+  cycles: {
+    weekly: 'Hebdomadaire',
+    monthly: 'Mensuel',
+    yearly: 'Annuel',
+  },
+  categories: {
+    entertainment: 'Divertissement',
+    music: 'Musique',
+    cloud: 'Cloud',
+    ai: 'IA',
+    shopping: 'Achats & Médias',
+    productivity: 'Productivité',
+    gaming: 'Jeux',
+    general: 'Général',
+  },
+  loading: {
+    preparingApp: 'Préparation de Nullday...',
+  },
+  home: {
+    brandSubtitle: 'Suivi d’abonnements et factures',
+    monthlyTotalLabel: 'Total mensuel estimé',
+    activeCount: '{count} actifs',
+    yearlyProjection: 'Projection annuelle',
+    yearlyProjectionHint: 'Total sur 12 mois des abonnements actifs',
+    upcomingTitle: 'Échéances à venir',
+    upcomingWindow: '14 prochains jours',
+    emptyTitle: 'Aucun paiement imminent',
+    emptySubtitle:
+      'Aucun abonnement actif ne se renouvelle dans les 14 prochains jours.',
+    renewalLabel: 'Renouvellement : {date}',
+    markPaidButton: '✓ Payé / Cycle suivant',
+    markPaidAccessibility: 'Marquer {name} comme payé',
+    badgeToday: 'Aujourd’hui',
+    badgeTomorrow: 'Demain',
+    badgeDaysLeft: 'Dans {days} jours',
+    badgeOverdue: 'En retard de {days} jours',
+  },
+  subscriptions: {
+    title: 'Abonnements',
+    recordCount: '{count} enregistrés',
+    proUnlimited: 'Nullday Pro · Abonnements illimités',
+    quotaUsed: '{used} / {limit} abonnements utilisés',
+    removeLimit: 'Lever la limite',
+    searchPlaceholder: 'Rechercher un abonnement...',
+    clearSearch: 'Effacer la recherche',
+    editAccessibility: 'Modifier l’abonnement {name}',
+    nextPaymentLabel: 'Prochain paiement : {date}',
+    daysFromNow: 'dans {days} jours',
+    pausedHint: 'En pause',
+    emptyNoRecordsTitle: 'Aucun abonnement',
+    emptyNoRecordsSubtitle:
+      'Appuyez sur le bouton + en bas à droite pour ajouter votre premier abonnement.',
+    emptyNoMatchTitle: 'Aucun résultat',
+    emptyNoMatchSubtitle:
+      'Essayez de modifier votre recherche ou le filtre de catégorie.',
+    addAccessibility: 'Ajouter un abonnement',
+  },
+  form: {
+    addTitle: 'Ajouter un abonnement',
+    editTitle: 'Modifier l’abonnement',
+    popularServices: 'Services populaires',
+    nameLabel: 'Nom de l’abonnement',
+    namePlaceholder: 'Ex. Netflix, Spotify, iCloud+',
+    categoryLabel: 'Catégorie',
+    categoryPlaceholder: 'Ex. Divertissement, Musique, Cloud',
+    amountLabel: 'Montant et devise',
+    billingCycleLabel: 'Fréquence de facturation',
+    nextBillingDateLabel: 'Prochaine échéance (AAAA-MM-JJ)',
+    openCalendarAccessibility: 'Choisir une date dans le calendrier',
+    calendarBadge: 'Calendrier',
+    quickToday: 'Aujourd’hui',
+    quickNextWeek: '+1 sem.',
+    quickNextMonth: '+1 mois',
+    quickNextYear: '+1 an',
+    remindLabel: 'Rappel anticipé',
+    remindDaysBefore: '{days} jours avant',
+    accentColorLabel: 'Couleur d’accentuation',
+    activeSwitchTitle: 'Abonnement actif',
+    activeSwitchSubtitle:
+      'Les abonnements en pause sont exclus des totaux et des rappels.',
+    saveNew: 'Enregistrer l’abonnement',
+    saveChanges: 'Enregistrer',
+    deleteButton: 'Supprimer l’abonnement',
+    deleteConfirmTitle: 'Supprimer l’abonnement',
+    deleteConfirmMessage:
+      'Voulez-vous vraiment supprimer définitivement « {name} » ?',
+    errorNameRequired: 'Veuillez saisir un nom d’abonnement.',
+    errorAmountInvalid: 'Veuillez saisir un montant valide supérieur à zéro.',
+    errorDateInvalid: 'Veuillez sélectionner une date valide (AAAA-MM-JJ).',
+  },
+  calendar: {
+    title: 'Choisir la date d’échéance',
+    closeBackdropAccessibility: 'Fermer le calendrier',
+    prevYear: 'Année précédente',
+    prevMonth: 'Mois précédent',
+    nextMonth: 'Mois suivant',
+    nextYear: 'Année suivante',
+    months: [
+      'Janvier',
+      'Février',
+      'Mars',
+      'Avril',
+      'Mai',
+      'Juin',
+      'Juillet',
+      'Août',
+      'Septembre',
+      'Octobre',
+      'Novembre',
+      'Décembre',
+    ],
+    monthsShort: [
+      'Janv',
+      'Févr',
+      'Mars',
+      'Avr',
+      'Mai',
+      'Juin',
+      'Juil',
+      'Août',
+      'Sept',
+      'Oct',
+      'Nov',
+      'Déc',
+    ],
+    weekdaysShort: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+  },
+  paywall: {
+    pill: 'NULLDAY PRO',
+    limitHeadline: 'Limite gratuite {count}/{limit} atteinte',
+    upgradeHeadline: 'Passez à Nullday Pro',
+    limitSubheadline:
+      'Passez à Pro pour suivre un nombre illimité d’abonnements et débloquer tous les outils.',
+    upgradeSubheadline:
+      'Zéro serveur, confidentialité totale et contrôle illimité sur votre appareil.',
+    benefits: [
+      {
+        title: 'Suivi illimité d’abonnements',
+        detail:
+          'Supprimez la limite de 5 abonnements et gérez toutes vos factures au même endroit.',
+      },
+      {
+        title: 'Alertes anticipées (1, 3, 7 jours)',
+        detail:
+          'Recevez un rappel local sur votre appareil avant chaque renouvellement.',
+      },
+      {
+        title: 'Répartition par catégories',
+        detail:
+          'Visualisez clairement vos dépenses de divertissement, musique, cloud et productivité.',
+      },
+    ],
+    loadingTitle: 'Chargement des offres...',
+    loadingSubtitle: 'Récupération des tarifs App Store en direct.',
+    errorTitle: 'Impossible de charger les offres',
+    emptyError:
+      'Aucune offre active n’est disponible pour le moment. Veuillez réessayer plus tard.',
+    loadErrorFallback:
+      'Échec du chargement. Vérifiez votre connexion Internet et réessayez.',
+    badgePopular: 'Populaire',
+    badgeOneTime: 'Paiement unique',
+    badgeSavings: '-{percent}%',
+    perYear: '/ an',
+    perMonth: '/ mois',
+    perWeek: '/ sem.',
+    oneTime: 'Paiement unique',
+    monthlyEquivalent: 'Env. {price}/mois',
+    descLifetime: 'Paiement unique, sans renouvellement automatique.',
+    descYearly: 'Abonnement annuel à renouvellement automatique.',
+    descMonthly: 'Abonnement mensuel à renouvellement automatique.',
+    disclosureText:
+      'Le paiement est débité de votre compte Apple ID dès la confirmation de l’achat. Les abonnements sont renouvelés automatiquement sauf résiliation au moins 24 heures avant la fin de la période en cours. Le renouvellement est facturé dans les 24 heures précédant la fin de la période. Vous pouvez gérer ou annuler vos abonnements dans Réglages iOS > Apple ID > Abonnements. L’offre à vie est un paiement unique sans renouvellement.',
+    termsLink: 'Conditions d’utilisation (EULA)',
+    privacyLink: 'Politique de confidentialité',
+    buyButton: 'S’abonner',
+    buyWithPrice: 'Continuer · {price}{period}',
+    restoreButton: 'Restaurer les achats',
+    restoreNoneFound: 'Aucun achat Pro actif trouvé à restaurer.',
+    linkErrorTitle: 'Impossible d’ouvrir le lien',
+    linkErrorUnsupported: 'Impossible d’ouvrir {label} sur cet appareil.',
+    linkErrorGeneric: 'Une erreur est survenue lors de l’ouverture de {label}.',
+  },
+  settings: {
+    title: 'Réglages',
+    freePlanTitle: 'Offre gratuite',
+    proPlanSubtitle:
+      'Abonnements illimités, rappels anticipés et tous les outils Pro actifs.',
+    freePlanSubtitle: '{count} / {limit} emplacements gratuits utilisés.',
+    upgradeButton: 'Passer à Nullday Pro',
+    restoreButton: 'Restaurer les achats',
+    manageSubscriptionButton: 'Gérer l’abonnement App Store',
+    manageSubscriptionLabel: 'Gestion des abonnements Apple',
+    restoreSuccessTitle: 'Achats restaurés',
+    restoreSuccessMessage: 'Votre accès Nullday Pro a bien été activé.',
+    restoreFailedTitle: 'Échec de la restauration',
+    restoreNoneTitle: 'Aucun achat actif',
+    restoreNoneMessage:
+      'Aucun achat Nullday Pro actif n’a été trouvé pour cet Apple ID.',
+    notificationsTitle: 'Notifications',
+    notificationsGrantedSubtitle:
+      'Les rappels de renouvellement sont prêts à 09h00 heure locale.',
+    notificationsNeededSubtitle:
+      'L’autorisation de notification est nécessaire pour les alertes d’échéance.',
+    statusOn: 'ACTIVÉ',
+    statusOff: 'DÉSACTIVÉ',
+    statusPending: 'EN ATTENTE',
+    requestPermissionButton: 'Autoriser',
+    openSettingsButton: 'Ouvrir les réglages',
+    openSettingsErrorTitle: 'Impossible d’ouvrir les réglages',
+    openSettingsErrorMessage:
+      'Activez les notifications Nullday dans Réglages > Notifications.',
+    languageCardTitle: 'Langue',
+    languageCardSubtitle: 'Choisissez la langue d’affichage de l’application',
+    languageRowLabel: 'Langue de l’app',
+    languageModalTitle: 'Choisir la langue',
+    languageModalSubtitle:
+      'Le changement s’applique immédiatement dans toute l’app.',
+    legalCardTitle: 'Confidentialité et mentions légales',
+    legalCardSubtitle:
+      'Stockage local, conditions d’abonnement et informations légales',
+    privacyRowTitle: 'Politique de confidentialité',
+    privacyRowSubtitle: 'Zéro serveur · 100 % stocké sur l’appareil',
+    kvkkRowTitle: 'Avis données / KVKK',
+    kvkkRowSubtitle: 'Traitement local des données et vos droits',
+    termsRowTitle: 'Conditions d’utilisation (EULA)',
+    termsRowSubtitle: 'Contrat de licence standard Apple',
+    devTitle: 'Outils développeur / test',
+    devSubtitle: 'Tester le mode Pro uniquement en mode __DEV__',
+    devOverrideLabel: 'Forcer Pro (Debug)',
+    devOverrideHint:
+      'Actif uniquement en développement ; désactivé en production.',
+    resetTitle: 'Réinitialiser les données',
+    resetSubtitle:
+      'Supprime définitivement tous les abonnements locaux et les rappels programmés.',
+    resetButton: 'Tout réinitialiser',
+    resetArmedButton: 'Appuyez encore pour confirmer',
+    resettingButton: 'Réinitialisation...',
+    resetConfirmTitle: 'Tout réinitialiser',
+    resetConfirmMessage:
+      'Tous les abonnements enregistrés et les rappels seront définitivement effacés. Continuer ?',
+    resetConfirmYes: 'Oui, tout effacer',
+    footerNote: 'Nullday v1.0 · Zéro serveur, 100 % privé sur l’appareil',
+  },
+  legal: {
+    badge: 'CONFIDENTIALITÉ & LÉGAL',
+    privacyTab: 'Confidentialité',
+    kvkkTab: 'Données / KVKK',
+    privacyHeading: 'Politique de confidentialité',
+    kvkkHeading: 'Avis de protection des données et KVKK',
+    privacySummary:
+      'Nullday conserve vos données uniquement sur votre appareil — sans serveur ni suivi.',
+    kvkkSummary:
+      'Informations sur le traitement local des données et vos droits.',
+    lastUpdatedLabel: 'Dernière mise à jour : {date}',
+    lastUpdatedDate: '9 décembre 2026',
+    webPrivacyLink: 'Politique en ligne',
+    termsLink: 'Conditions (EULA)',
+    acknowledgeButton: 'Compris',
+    privacySections: [
+      {
+        title: '1. Zéro serveur et stockage local',
+        body: 'Nullday repose sur une architecture locale sans serveur. Toutes vos données d’abonnement sont enregistrées uniquement sur votre appareil (AsyncStorage).',
+        bullets: [
+          'Aucune donnée d’abonnement n’est envoyée à un serveur du développeur.',
+          'Vos données ne sont jamais vendues ni partagées avec des régies publicitaires.',
+          'Aucun compte ni connexion requis.',
+        ],
+      },
+      {
+        title: '2. Notifications locales',
+        body: 'Les rappels à 1, 3 ou 7 jours avant renouvellement sont planifiés uniquement en local sur votre appareil.',
+      },
+      {
+        title: '3. Achats intégrés et RevenueCat',
+        body: 'Les achats Nullday Pro et leur restauration sont gérés par Apple App Store / StoreKit et vérifiés via RevenueCat (droit pro_access). Vos données bancaires ne sont jamais visibles par le développeur.',
+      },
+      {
+        title: '4. Suppression et contrôle',
+        body: 'Supprimez définitivement vos données à tout moment via Réglages > Tout réinitialiser ou en désinstallant l’application.',
+      },
+      {
+        title: '5. Contact et responsabilité',
+        body: 'Nullday est un outil personnel de suivi et ne résilie pas automatiquement vos services. Contact : {email}',
+      },
+    ],
+    kvkkSections: [
+      {
+        title: '1. Portée de l’avis',
+        body: 'Conformément aux lois sur la protection des données (dont la loi turque n° 6698 / KVKK), Nullday ne stocke aucune donnée d’abonnement sur un serveur externe.',
+      },
+      {
+        title: '2. Usage local',
+        body: 'Les informations saisies servent uniquement en local à calculer vos dépenses et planifier vos rappels.',
+      },
+      {
+        title: '3. Transferts tiers',
+        body: 'Aucun transfert de vos abonnements vers des tiers. La vérification des achats Pro passe par Apple App Store et RevenueCat selon leurs politiques.',
+      },
+      {
+        title: '4. Vos droits',
+        body: 'Vous pouvez consulter, modifier ou effacer toutes vos données immédiatement. Contact : {email}.',
+      },
+      {
+        title: '5. Limitation de responsabilité',
+        body: 'Les montants et dates affichés dépendent de vos saisies ; le suivi final des paiements reste sous votre responsabilité.',
+      },
+    ],
+  },
+  notifications: {
+    channelName: 'Rappels d’abonnements',
+    reminderTitle: 'Nullday : Renouvellement de {name} bientôt',
+    reminderBody:
+      'Votre abonnement {name} se renouvelle dans {days} jours ({amount} {currency}).',
+  },
+  purchases: {
+    planYearly: 'Pro Annuel',
+    planMonthly: 'Pro Mensuel',
+    planLifetime: 'Pro À vie',
+    planDefault: 'Nullday Pro',
+    notConfigured:
+      'Le service d’achat n’est pas configuré pour le moment. Réessayez plus tard.',
+    storeConnectError:
+      'Connexion au store impossible. Redémarrez l’app et réessayez.',
+    purchaseNotActive:
+      'Achat confirmé, mais l’accès Pro n’est pas encore actif. Essayez « Restaurer les achats ».',
+    errNetwork: 'Connexion Internet impossible. Vérifiez votre réseau.',
+    errPending:
+      'Paiement en attente d’approbation. Nullday Pro s’activera automatiquement.',
+    errAlreadyPurchased:
+      'Vous possédez déjà cette offre. Utilisez « Restaurer les achats ».',
+    errNotAllowed:
+      'Les achats intégrés semblent restreints sur cet appareil.',
+    errStoreProblem:
+      'L’App Store est momentanément indisponible. Réessayez sous peu.',
+    errGeneric: 'L’achat n’a pas pu être finalisé. Veuillez réessayer.',
+    restoreConnectError:
+      'Connexion au store impossible. Vérifiez votre connexion Internet.',
+  },
+};

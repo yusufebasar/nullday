@@ -1,0 +1,376 @@
+import { Translations } from '../types';
+
+export const tr: Translations = {
+  common: {
+    close: 'Kapat',
+    cancel: 'Vazgeç',
+    save: 'Kaydet',
+    delete: 'Sil',
+    general: 'Genel',
+    active: 'Aktif',
+    paused: 'Pasif',
+    pro: 'PRO',
+    proActive: 'PRO AKTİF',
+    free: 'ÜCRETSİZ',
+    all: 'Tümü',
+    upgradeToPro: "Pro'ya Geç",
+    retry: 'Tekrar Dene',
+  },
+  tabs: {
+    overview: 'Özet',
+    subscriptions: 'Abonelikler',
+    settings: 'Ayarlar',
+  },
+  cycles: {
+    weekly: 'Haftalık',
+    monthly: 'Aylık',
+    yearly: 'Yıllık',
+  },
+  categories: {
+    entertainment: 'Eğlence',
+    music: 'Müzik',
+    cloud: 'Bulut Depolama',
+    ai: 'Yapay Zeka',
+    shopping: 'Alışveriş & Eğlence',
+    productivity: 'Üretkenlik',
+    gaming: 'Oyun',
+    general: 'Genel',
+  },
+  loading: {
+    preparingApp: 'Nullday hazırlanıyor...',
+  },
+  home: {
+    brandSubtitle: 'Abonelik & Fatura Takibi',
+    monthlyTotalLabel: 'Aylık Tahmini Toplam',
+    activeCount: '{count} aktif',
+    yearlyProjection: 'Yıllık Projeksiyon',
+    yearlyProjectionHint: 'Aktif aboneliklerin 12 aylık toplamı',
+    upcomingTitle: 'Yaklaşan Ödemeler',
+    upcomingWindow: 'Önümüzdeki 14 gün',
+    emptyTitle: 'Yakın zamanda ödeme görünmüyor',
+    emptySubtitle:
+      'Önümüzdeki 14 gün içinde yenilenecek aktif bir aboneliğin yok.',
+    renewalLabel: 'Yenileme: {date}',
+    markPaidButton: '✓ Ödendi / Döngüyü İlerlet',
+    markPaidAccessibility: '{name} ödendi olarak işaretle',
+    badgeToday: 'Bugün',
+    badgeTomorrow: 'Yarın',
+    badgeDaysLeft: '{days} gün kaldı',
+    badgeOverdue: '{days} gün gecikti',
+  },
+  subscriptions: {
+    title: 'Abonelikler',
+    recordCount: '{count} kayıt',
+    proUnlimited: 'Nullday Pro · Sınırsız Abonelik',
+    quotaUsed: '{used} / {limit} Abonelik Kullanıldı',
+    removeLimit: 'Sınırı Kaldır',
+    searchPlaceholder: 'Abonelik adına göre ara...',
+    clearSearch: 'Aramayı temizle',
+    editAccessibility: '{name} aboneliğini düzenle',
+    nextPaymentLabel: 'Sonraki ödeme: {date}',
+    daysFromNow: '{days} gün sonra',
+    pausedHint: 'Duraklatıldı',
+    emptyNoRecordsTitle: 'Henüz abonelik eklenmedi',
+    emptyNoRecordsSubtitle:
+      'Sağ alttaki + butonuna dokunarak ilk aboneliğini ekleyebilirsin.',
+    emptyNoMatchTitle: 'Eşleşen abonelik bulunamadı',
+    emptyNoMatchSubtitle:
+      'Arama kelimesini veya seçili kategori filtresini değiştirmeyi dene.',
+    addAccessibility: 'Yeni abonelik ekle',
+  },
+  form: {
+    addTitle: 'Yeni Abonelik Ekle',
+    editTitle: 'Aboneliği Düzenle',
+    popularServices: 'Popüler Servisler',
+    nameLabel: 'Abonelik Adı',
+    namePlaceholder: 'Örn. Netflix, Spotify, iCloud+',
+    categoryLabel: 'Kategori',
+    categoryPlaceholder: 'Örn. Eğlence, Müzik, Bulut',
+    amountLabel: 'Tutar ve Para Birimi',
+    billingCycleLabel: 'Ödeme Döngüsü',
+    nextBillingDateLabel: 'Sonraki Ödeme Tarihi (YYYY-AA-GG)',
+    openCalendarAccessibility: 'Ödeme tarihini takvimden seç',
+    calendarBadge: 'Takvim',
+    quickToday: 'Bugün',
+    quickNextWeek: '+1 Hafta',
+    quickNextMonth: '+1 Ay',
+    quickNextYear: '+1 Yıl',
+    remindLabel: 'Hatırlatma Zamanı',
+    remindDaysBefore: '{days} gün önce',
+    accentColorLabel: 'Kart Vurgu Rengi',
+    activeSwitchTitle: 'Abonelik Aktif',
+    activeSwitchSubtitle:
+      'Pasif abonelikler aylık toplamdan ve hatırlatıcılardan çıkarılır.',
+    saveNew: 'Aboneliği Kaydet',
+    saveChanges: 'Değişiklikleri Kaydet',
+    deleteButton: 'Aboneliği Sil',
+    deleteConfirmTitle: 'Aboneliği Sil',
+    deleteConfirmMessage:
+      '"{name}" aboneliğini kalıcı olarak silmek istiyor musun?',
+    errorNameRequired: 'Lütfen bir abonelik adı girin.',
+    errorAmountInvalid: 'Lütfen sıfırdan büyük geçerli bir tutar girin.',
+    errorDateInvalid: 'Lütfen geçerli bir YYYY-AA-GG tarihi seçin.',
+  },
+  calendar: {
+    title: 'Ödeme Tarihi Seç',
+    closeBackdropAccessibility: 'Takvimi kapat',
+    prevYear: 'Önceki yıl',
+    prevMonth: 'Önceki ay',
+    nextMonth: 'Sonraki ay',
+    nextYear: 'Sonraki yıl',
+    months: [
+      'Ocak',
+      'Şubat',
+      'Mart',
+      'Nisan',
+      'Mayıs',
+      'Haziran',
+      'Temmuz',
+      'Ağustos',
+      'Eylül',
+      'Ekim',
+      'Kasım',
+      'Aralık',
+    ],
+    monthsShort: [
+      'Oca',
+      'Şub',
+      'Mar',
+      'Nis',
+      'May',
+      'Haz',
+      'Tem',
+      'Ağu',
+      'Eyl',
+      'Eki',
+      'Kas',
+      'Ara',
+    ],
+    weekdaysShort: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+  },
+  paywall: {
+    pill: 'NULLDAY PRO',
+    limitHeadline: '{count}/{limit} Ücretsiz Hak Doldu',
+    upgradeHeadline: "Nullday Pro'ya Geçin",
+    limitSubheadline:
+      'Daha fazla abonelik eklemek ve tüm akıllı takip araçlarını açmak için Pro plana geçin.',
+    upgradeSubheadline:
+      'Sıfır sunucu, tam gizlilik ve sınırsız abonelik kontrolü cihazınızda.',
+    benefits: [
+      {
+        title: 'Sınırsız Abonelik Takibi',
+        detail:
+          'Ücretsiz 5 abonelik sınırını kaldırın, tüm faturalarınızı tek yerden yönetin.',
+      },
+      {
+        title: 'Özel Erken Uyarılar (1, 3, 7 Gün)',
+        detail:
+          'Yenileme gününden dilediğiniz kadar önce yerel bildirimle hazırlıklı olun.',
+      },
+      {
+        title: 'Kategori Kırılımları',
+        detail:
+          'Eğlence, müzik, bulut ve üretkenlik harcamalarınızı net biçimde analiz edin.',
+      },
+    ],
+    loadingTitle: 'Paketler yükleniyor...',
+    loadingSubtitle: 'Güncel App Store fiyatları getiriliyor.',
+    errorTitle: 'Paketler Yüklenemedi',
+    emptyError:
+      'Şu anda görüntülenecek aktif bir mağaza paketi bulunamadı. Lütfen daha sonra tekrar deneyin.',
+    loadErrorFallback:
+      'Paketler yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.',
+    badgePopular: 'En Popüler',
+    badgeOneTime: 'Tek Ödeme',
+    badgeSavings: '%{percent} Tasarruf',
+    perYear: '/ yıl',
+    perMonth: '/ ay',
+    perWeek: '/ hafta',
+    oneTime: 'Tek Seferlik',
+    monthlyEquivalent: 'Aylık yaklaşık {price}',
+    descLifetime: 'Tek seferlik ödeme, otomatik yenilenmez.',
+    descYearly: 'Yıllık otomatik yenilenen abonelik.',
+    descMonthly: 'Aylık otomatik yenilenen abonelik.',
+    disclosureText:
+      'Ödeme, satın alma onaylandığında Apple ID hesabınızdan tahsil edilir. Otomatik yenilenen abonelikler, mevcut dönem bitiminden en az 24 saat önce iptal edilmediği sürece otomatik olarak yenilenir ve yenileme ücreti dönem sonundan 24 saat önce hesabınızdan tahsil edilir. Aboneliklerinizi satın alma sonrasında iOS Ayarlar > Apple ID > Abonelikler bölümünden yönetebilir veya iptal edebilirsiniz. Ömür boyu paket tek seferlik ödemedir.',
+    termsLink: 'Kullanım Koşulları (EULA)',
+    privacyLink: 'Gizlilik Politikası / KVKK',
+    buyButton: 'Satın Al',
+    buyWithPrice: 'Satın Al · {price}{period}',
+    restoreButton: 'Satın Alımları Geri Yükle (Restore Purchases)',
+    restoreNoneFound: 'Geri yüklenecek aktif bir Pro satın alımı bulunamadı.',
+    linkErrorTitle: 'Bağlantı Açılamadı',
+    linkErrorUnsupported: '{label} bağlantısı bu cihazda açılamadı.',
+    linkErrorGeneric: '{label} sayfası açılırken bir sorun oluştu.',
+  },
+  settings: {
+    title: 'Ayarlar',
+    freePlanTitle: 'Ücretsiz Plan',
+    proPlanSubtitle:
+      'Sınırsız abonelik, erken uyarılar ve tüm Pro araçlar aktif.',
+    freePlanSubtitle: '{count} / {limit} aktif abonelik hakkı kullanılıyor.',
+    upgradeButton: "Nullday Pro'ya Yükselt",
+    restoreButton: 'Satın Alımları Geri Yükle',
+    manageSubscriptionButton: 'App Store Aboneliğini Yönet',
+    manageSubscriptionLabel: 'Apple Abonelik Yönetimi',
+    restoreSuccessTitle: 'Satın Alımlar Geri Yüklendi',
+    restoreSuccessMessage: 'Nullday Pro erişiminiz başarıyla aktifleştirildi.',
+    restoreFailedTitle: 'Geri Yükleme Başarısız',
+    restoreNoneTitle: 'Aktif Satın Alım Bulunamadı',
+    restoreNoneMessage:
+      'Bu Apple ID hesabına bağlı aktif bir Nullday Pro satın alımı bulunamadı.',
+    notificationsTitle: 'Bildirim İzni',
+    notificationsGrantedSubtitle:
+      'Yenileme hatırlatıcıları yerel saatle 09:00 için hazır.',
+    notificationsNeededSubtitle:
+      'Yaklaşan fatura uyarıları için bildirim izni gerekiyor.',
+    statusOn: 'AÇIK',
+    statusOff: 'KAPALI',
+    statusPending: 'BEKLİYOR',
+    requestPermissionButton: 'İzin İste',
+    openSettingsButton: 'Ayarları Aç',
+    openSettingsErrorTitle: 'Ayarlar Açılamadı',
+    openSettingsErrorMessage:
+      'Lütfen cihazınızın Ayarlar > Bildirimler bölümünden Nullday bildirimlerini etkinleştirin.',
+    languageCardTitle: 'Dil',
+    languageCardSubtitle: 'Uygulama dilini istediğiniz zaman değiştirin',
+    languageRowLabel: 'Uygulama Dili',
+    languageModalTitle: 'Dil Seçin',
+    languageModalSubtitle: 'Seçiminiz uygulama genelinde anında uygulanır.',
+    legalCardTitle: 'Gizlilik ve Yasal',
+    legalCardSubtitle:
+      'Cihaz içi veri saklama, abonelik koşulları ve yasal bilgilendirmeler',
+    privacyRowTitle: 'Gizlilik Politikası',
+    privacyRowSubtitle: 'Privacy Policy · Sıfır sunucu ve cihaz içi saklama',
+    kvkkRowTitle: 'KVKK Bilgilendirmesi',
+    kvkkRowSubtitle: '6698 sayılı Kanun kapsamında aydınlatma metni',
+    termsRowTitle: 'Kullanım Koşulları (EULA)',
+    termsRowSubtitle: 'Apple Standart Lisanslı Uygulama Sözleşmesi',
+    devTitle: 'Geliştirici / Test Alanı',
+    devSubtitle: 'Yalnızca __DEV__ ortamında Pro arayüz akışını test et',
+    devOverrideLabel: 'Debug Pro Override',
+    devOverrideHint:
+      'Yalnızca geliştirme derlemelerinde geçerlidir; mağaza derlemelerinde devre dışıdır.',
+    resetTitle: 'Verileri Sıfırla',
+    resetSubtitle:
+      'Tüm yerel abonelik kayıtlarını ve planlanmış hatırlatıcıları cihazdan kalıcı olarak temizler.',
+    resetButton: 'Tüm Verileri Sıfırla',
+    resetArmedButton: 'Onaylamak İçin Tekrar Dokun',
+    resettingButton: 'Sıfırlanıyor...',
+    resetConfirmTitle: 'Tüm Verileri Sıfırla',
+    resetConfirmMessage:
+      'Kayıtlı tüm abonelikler ve planlanmış hatırlatıcılar kalıcı olarak silinecek. Devam etmek istediğine emin misin?',
+    resetConfirmYes: 'Evet, Sıfırla',
+    footerNote: 'Nullday v1.0 · Sıfır sunucu, %100 cihaz içi gizlilik',
+  },
+  legal: {
+    badge: 'GİZLİLİK & YASAL',
+    privacyTab: 'Gizlilik Politikası',
+    kvkkTab: 'KVKK Aydınlatma',
+    privacyHeading: 'Gizlilik Politikası (Privacy Policy)',
+    kvkkHeading: 'KVKK Aydınlatma Metni',
+    privacySummary:
+      'Nullday verilerinizi yalnızca cihazınızda saklar; sıfır sunucu, sıfır takip.',
+    kvkkSummary:
+      '6698 sayılı KVKK kapsamında cihaz içi veri saklama ve gizlilik bilgilendirmesi.',
+    lastUpdatedLabel: 'Son güncelleme: {date}',
+    lastUpdatedDate: '9 Aralık 2026',
+    webPrivacyLink: 'Web Gizlilik Sayfası',
+    termsLink: 'Kullanım Koşulları (EULA)',
+    acknowledgeButton: 'Anladım',
+    privacySections: [
+      {
+        title: '1. Sıfır Sunucu & Cihaz İçi Veri Saklama',
+        body: 'Nullday, gizlilik odaklı ve sıfır sunuculu (local-first) bir mimariyle tasarlanmıştır. Uygulama içerisine girdiğiniz tüm abonelik bilgileri yalnızca kendi cihazınızda (AsyncStorage) yerel olarak saklanır.',
+        bullets: [
+          'Abonelik adları, tutarlar, para birimleri, ödeme döngüleri, kategoriler ve hatırlatıcı tercihleriniz geliştiriciye ait hiçbir harici sunucuya gönderilmez.',
+          'Verileriniz üçüncü kişilere satılmaz, kiralanmaz ve reklam veya kullanıcı takip (tracking / IDFA) ağlarıyla paylaşılmaz.',
+          'Hesap oluşturma, oturum açma veya bulut senkronizasyonu zorunlu tutulmaz.',
+        ],
+      },
+      {
+        title: '2. Yerel Bildirimler (Expo Notifications)',
+        body: 'Yenileme tarihlerinden 1, 3 veya 7 gün önce sizi uyarmak amacıyla yalnızca cihaz üzerinde çalışan yerel bildirimler (expo-notifications) planlanır.',
+        bullets: [
+          'Bildirim zamanlamaları tamamen cihaz içinde hesaplanır; uzak bir bildirim sunucusuna abonelik detaylarınız iletilmez.',
+          'Bildirim iznini dilediğiniz zaman cihazınızın sistem ayarlarından açabilir veya kapatabilirsiniz.',
+        ],
+      },
+      {
+        title: '3. Uygulama İçi Satın Almalar ve RevenueCat',
+        body: 'Nullday Pro yükseltmeleri, otomatik yenilenen abonelikler ve satın alma geri yükleme (Restore Purchases) işlemleri Apple App Store / StoreKit ve RevenueCat yetki doğrulama altyapısı üzerinden yürütülür.',
+        bullets: [
+          'Kredi kartı, fatura adresi ve ödeme kimlik doğrulama bilgileriniz geliştirici tarafından toplanmaz, görülmez ve saklanmaz.',
+          'RevenueCat, yalnızca anonim bir uygulama kullanıcı kimliği üzerinden abonelik makbuzu ve Pro yetkisi (pro_access) doğrulaması yapar.',
+          'Otomatik yenilenen abonelikler, mevcut dönem bitiminden en az 24 saat önce iOS Ayarlar > Apple ID > Abonelikler bölümünden iptal edilmediği sürece otomatik olarak yenilenir.',
+        ],
+      },
+      {
+        title: '4. Verilerin Silinmesi ve Kontrol',
+        body: 'Tüm verileriniz doğrudan kendi cihazınızda bulunduğu için tam kontrol sizdedir. Ayarlar > Tüm Verileri Sıfırla seçeneğini kullanarak veya uygulamayı cihazınızdan kaldırarak kayıtlı tüm abonelikleri ve planlanmış bildirimleri kalıcı olarak silebilirsiniz.',
+      },
+      {
+        title: '5. İletişim ve Sorumluluk Notu',
+        body: 'Nullday kişisel bütçe ve abonelik takibine yardımcı bir bilgilendirme aracıdır; banka, kart veya abonelik sağlayıcılarıyla otomatik iptal ya da tahsilat işlemi gerçekleştirmez. Gizlilikle ilgili sorularınız için: {email}',
+      },
+    ],
+    kvkkSections: [
+      {
+        title: '1. Aydınlatma Metni ve Mimari Kapsamı',
+        body: '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında, Nullday uygulamasının veri işleme yaklaşımı hakkında sizi şeffaf biçimde bilgilendirmek isteriz. Nullday sunucusuz (local-first) çalıştığından abonelik kayıtlarınız geliştirici sunucularında toplanmaz ve işlenmez.',
+      },
+      {
+        title: '2. Cihaz İçi İşlenen Veriler ve Amaçları',
+        body: 'Uygulamayı kullanırken kendi rızanızla girdiğiniz abonelik adı, kategori, tutar, ödeme periyodu, sonraki fatura tarihi ve hatırlatma tercihi bilgileri yalnızca cihazınız içinde (AsyncStorage) şu amaçlarla tutulur:',
+        bullets: [
+          'Aylık harcama özeti, yıllık projeksiyon ve yaklaşan ödeme listesinin oluşturulması,',
+          'expo-notifications aracılığıyla cihaz içi yenileme hatırlatmalarının planlanması,',
+          'Ücretsiz abonelik kotasının ve çevrimdışı Pro yetki önbelleğinin cihazda yönetilmesi.',
+        ],
+      },
+      {
+        title: '3. Kişisel Verilerin Aktarımı',
+        body: 'Uygulamaya kaydettiğiniz abonelik ve fatura içerikleri yurt içinde veya yurt dışında herhangi bir harici sunucuya, veri aracısına veya reklam ağına aktarılmaz. Nullday Pro satın alma ve geri yükleme (Restore Purchases) adımları sırasında ödeme işlemleri Apple App Store / StoreKit ve anonim yetki doğrulaması RevenueCat altyapısı üzerinden ilgili platformların gizlilik politikaları çerçevesinde yürütülür.',
+      },
+      {
+        title: '4. KVKK Madde 11 Kapsamındaki Haklarınız ve İmha',
+        body: 'Verileriniz cihazınız dışında depolanmadığı için tüm kayıtları dilediğiniz an görüntüleyebilir, düzenleyebilir veya Ayarlar > Tüm Verileri Sıfırla adımıyla anında kalıcı olarak imha edebilirsiniz. KVKK kapsamındaki bilgi talepleriniz ve bildirimleriniz için {email} adresi üzerinden bizimle iletişime geçebilirsiniz.',
+      },
+      {
+        title: '5. Sorumluluk Sınırı',
+        body: 'Uygulamada gösterilen yenileme tarihleri ve tutar hesaplamaları kullanıcının girdiği bilgilere dayanır. Ödeme veya abonelik iptal süreçlerinin takibi ve nihai kontrolü kullanıcının sorumluluğundadır.',
+      },
+    ],
+  },
+  notifications: {
+    channelName: 'Abonelik Hatırlatıcıları',
+    reminderTitle: 'Nullday: {name} Yenilemesi Yaklaşıyor',
+    reminderBody:
+      '{name} aboneliğin {days} gün sonra yenilenecek ({amount} {currency}).',
+  },
+  purchases: {
+    planYearly: 'Yıllık Pro',
+    planMonthly: 'Aylık Pro',
+    planLifetime: 'Ömür Boyu Pro',
+    planDefault: 'Nullday Pro',
+    notConfigured:
+      'Satın alma servisi şu an yapılandırılmamış. Lütfen daha sonra tekrar deneyin.',
+    storeConnectError:
+      'Mağaza bağlantısı kurulamadı. Lütfen uygulamayı yeniden başlatıp tekrar deneyin.',
+    purchaseNotActive:
+      'Satın alma doğrulandı ancak Pro yetkisi henüz aktif görünmüyor. Lütfen "Satın Alımları Geri Yükle" seçeneğini deneyin.',
+    errNetwork:
+      'İnternet bağlantısı kurulamadı. Bağlantınızı kontrol edip tekrar deneyin.',
+    errPending:
+      'Ödemeniz onay bekliyor. Onaylandığında Nullday Pro otomatik olarak aktifleşecektir.',
+    errAlreadyPurchased:
+      'Bu paket zaten satın alınmış. "Satın Alımları Geri Yükle" seçeneğini kullanabilirsiniz.',
+    errNotAllowed:
+      'Bu cihazda uygulama içi satın alma izinleri kısıtlı görünüyor.',
+    errStoreProblem:
+      'App Store şu an yanıt vermiyor. Lütfen kısa süre sonra tekrar deneyin.',
+    errGeneric: 'Satın alma işlemi tamamlanamadı. Lütfen tekrar deneyin.',
+    restoreConnectError:
+      'Mağaza bağlantısı kurulamadı. Lütfen internet bağlantınızı kontrol edin.',
+  },
+};

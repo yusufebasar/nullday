@@ -1,3 +1,5 @@
+import { CategoryKey } from '../i18n/types';
+
 export type BillingCycle = 'weekly' | 'monthly' | 'yearly';
 
 export const DEFAULT_CURRENCY = '₺';
@@ -24,6 +26,7 @@ export interface Subscription {
 export interface SubscriptionTemplate {
   name: string;
   category: string;
+  categoryKey: CategoryKey;
   accentColor: string;
   defaultBillingCycle: BillingCycle;
 }
@@ -31,73 +34,85 @@ export interface SubscriptionTemplate {
 export const POPULAR_TEMPLATES: readonly SubscriptionTemplate[] = [
   {
     name: 'Netflix',
-    category: 'Eğlence',
+    category: 'Entertainment',
+    categoryKey: 'entertainment',
     accentColor: '#F87171',
     defaultBillingCycle: 'monthly',
   },
   {
     name: 'Spotify',
-    category: 'Müzik',
+    category: 'Music',
+    categoryKey: 'music',
     accentColor: '#4ADE80',
     defaultBillingCycle: 'monthly',
   },
   {
     name: 'iCloud+',
-    category: 'Bulut Depolama',
+    category: 'Cloud Storage',
+    categoryKey: 'cloud',
     accentColor: '#60A5FA',
     defaultBillingCycle: 'monthly',
   },
   {
     name: 'ChatGPT Plus',
-    category: 'Yapay Zeka',
+    category: 'AI',
+    categoryKey: 'ai',
     accentColor: '#34D399',
     defaultBillingCycle: 'monthly',
   },
   {
     name: 'YouTube Premium',
-    category: 'Eğlence',
+    category: 'Entertainment',
+    categoryKey: 'entertainment',
     accentColor: '#FB7185',
     defaultBillingCycle: 'monthly',
   },
   {
     name: 'Amazon Prime',
-    category: 'Alışveriş & Eğlence',
+    category: 'Shopping & Media',
+    categoryKey: 'shopping',
     accentColor: '#38BDF8',
     defaultBillingCycle: 'monthly',
   },
   {
     name: 'Disney+',
-    category: 'Eğlence',
+    category: 'Entertainment',
+    categoryKey: 'entertainment',
     accentColor: '#818CF8',
     defaultBillingCycle: 'monthly',
   },
   {
     name: 'Apple Music',
-    category: 'Müzik',
+    category: 'Music',
+    categoryKey: 'music',
     accentColor: '#F472B6',
     defaultBillingCycle: 'monthly',
   },
   {
     name: 'Google One',
-    category: 'Bulut Depolama',
+    category: 'Cloud Storage',
+    categoryKey: 'cloud',
     accentColor: '#FBBF24',
     defaultBillingCycle: 'monthly',
   },
   {
     name: 'Adobe Creative Cloud',
-    category: 'Üretkenlik',
+    category: 'Productivity',
+    categoryKey: 'productivity',
     accentColor: '#C084FC',
     defaultBillingCycle: 'monthly',
   },
   {
     name: 'Microsoft 365',
-    category: 'Üretkenlik',
+    category: 'Productivity',
+    categoryKey: 'productivity',
     accentColor: '#6366F1',
     defaultBillingCycle: 'yearly',
   },
   {
     name: 'PlayStation Plus',
-    category: 'Oyun',
+    category: 'Gaming',
+    categoryKey: 'gaming',
     accentColor: '#A78BFA',
     defaultBillingCycle: 'yearly',
   },

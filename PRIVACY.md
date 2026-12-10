@@ -9,7 +9,7 @@ Nullday, kişisel verilerinizi merkezi bir sunucuda veya harici bir veritabanın
 
 ## 2. Toplanan ve İşlenen Veriler
 - Cihaz İçi Abonelik ve Hatırlatma Verileri: Uygulama içinde eklediğiniz abonelik bilgileri ve yerel yenileme hatırlatıcıları yalnızca cihazınızda tutulur; geliştiriciye ait bir sunucuya gönderilmez.
-- Uygulama İçi Satın Alımlar (In-App Purchases): Pro plan (renewo_pro_monthly, renewo_pro_yearly, renewo_pro_lifetime) satın alma ve geri yükleme işlemleri Apple App Store ve RevenueCat altyapısı üzerinden yürütülür. Kredi veya banka kartı bilgileriniz uygulama tarafından işlenmez veya saklanmaz; ödeme ve abonelik yetki doğrulaması (pro_access) Apple ve RevenueCat standart süreçleri kapsamında gerçekleşir.
+- Uygulama İçi Satın Alımlar (In-App Purchases): Pro plan (nullday_pro_monthly, nullday_pro_yearly, nullday_pro_lifetime) satın alma ve geri yükleme işlemleri Apple App Store ve RevenueCat altyapısı üzerinden yürütülür. Kredi veya banka kartı bilgileriniz uygulama tarafından işlenmez veya saklanmaz; ödeme ve abonelik yetki doğrulaması (pro_access) Apple ve RevenueCat standart süreçleri kapsamında gerçekleşir.
 - Yerel Bildirimler: Yenileme tarihlerini hatırlatmak için cihazın yerel bildirim izni (NSUserNotificationsUsageDescription) kullanılabilir.
 
 ## 3. 6698 Sayılı KVKK Kapsamında Aydınlatma
