@@ -289,7 +289,7 @@ export const ko: Translations = {
       },
       {
         title: '3. 인앱 결제 및 RevenueCat',
-        body: 'Nullday Pro 결제 및 복원은 Apple App Store / StoreKit과 RevenueCat 권한 검증(pro_access)으로 처리되며 개발자는 결제 카드 정보에 접근하지 않습니다.',
+        body: 'Nullday Pro 결제 및 복원은 Apple App Store / StoreKit과 RevenueCat 권한 검증(nullday_bill_sub_tracker_pro)으로 처리되며 개발자는 결제 카드 정보에 접근하지 않습니다.',
       },
       {
         title: '4. 데이터 삭제 및 제어',

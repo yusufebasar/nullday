@@ -11,7 +11,7 @@ import Purchases, {
 
 import { getTranslations, LanguageCode } from '../i18n';
 
-export const PRO_ENTITLEMENT_ID = 'pro_access';
+export const PRO_ENTITLEMENT_ID = 'nullday_bill_sub_tracker_pro';
 export const PRO_CACHE_STORAGE_KEY = '@nullday_pro_cache_v1';
 
 // Public RevenueCat iOS SDK key for Nullday (com.yusufebasar.nullday, App Store ID 6844971440).
@@ -50,6 +50,7 @@ export interface PurchaseOutcome {
 
 export interface RestoreOutcome {
   restored: boolean;
+  cancelled?: boolean;
   entitlement: ProEntitlementState;
   errorMessage?: string;
 }
@@ -255,9 +256,30 @@ export async function configurePurchases(): Promise<boolean> {
   }
 }
 
+async function refreshEntitlementAfterTransaction(
+  initialCustomerInfo: CustomerInfo
+): Promise<ProEntitlementState> {
+  const initialState = extractEntitlementFromCustomerInfo(initialCustomerInfo);
+
+  try {
+    await Purchases.invalidateCustomerInfoCache();
+    const freshCustomerInfo = await Purchases.getCustomerInfo();
+    const freshState = extractEntitlementFromCustomerInfo(freshCustomerInfo);
+
+    const resolvedState =
+      freshState.isPro || !initialState.isPro ? freshState : initialState;
+
+    await writeProCache(resolvedState);
+    return resolvedState;
+  } catch {
+    await writeProCache(initialState);
+    return initialState;
+  }
+}
+
 /**
  * Refreshes Pro entitlement directly from RevenueCat (`Purchases.getCustomerInfo()`)
- * using the `pro_access` entitlement and synchronizes `@nullday_pro_cache_v1`.
+ * using the `nullday_bill_sub_tracker_pro` entitlement and synchronizes `@nullday_pro_cache_v1`.
  * Falls back to the offline cache when RevenueCat cannot be reached.
  */
 export async function refreshProState(): Promise<ProEntitlementState> {
@@ -454,8 +476,7 @@ export async function purchasePackage(
 
   try {
     const { customerInfo } = await Purchases.purchasePackage(pkg);
-    const entitlement = extractEntitlementFromCustomerInfo(customerInfo);
-    await writeProCache(entitlement);
+    const entitlement = await refreshEntitlementAfterTransaction(customerInfo);
 
     if (!entitlement.isPro) {
       return {
@@ -478,6 +499,36 @@ export async function purchasePackage(
       };
     }
 
+    // If StoreKit reports the user already owns this product, refresh CustomerInfo
+    // (and restore if needed) so active Pro access unlocks cleanly without a false error.
+    if (
+      isPurchasesError(error) &&
+      error.code === PURCHASES_ERROR_CODE.PRODUCT_ALREADY_PURCHASED_ERROR
+    ) {
+      try {
+        await Purchases.invalidateCustomerInfoCache();
+        const latestInfo = await Purchases.getCustomerInfo();
+        let entitlement = extractEntitlementFromCustomerInfo(latestInfo);
+
+        if (!entitlement.isPro) {
+          const restoredInfo = await Purchases.restorePurchases();
+          entitlement =
+            await refreshEntitlementAfterTransaction(restoredInfo);
+        } else {
+          await writeProCache(entitlement);
+        }
+
+        if (entitlement.isPro) {
+          return {
+            status: 'success',
+            entitlement,
+          };
+        }
+      } catch {
+        // Fall through to standard localized error message if recovery fails.
+      }
+    }
+
     return {
       status: 'error',
       entitlement: cached,
@@ -487,8 +538,8 @@ export async function purchasePackage(
 }
 
 /**
- * Restores previous App Store / Google Play purchases through RevenueCat and
- * updates the local cache.
+ * Restores previous App Store / Google Play purchases through RevenueCat,
+ * refreshes CustomerInfo, and updates the local cache.
  */
 export async function restorePurchases(): Promise<RestoreOutcome> {
   const configured = await ensureConfigured();
@@ -502,9 +553,8 @@ export async function restorePurchases(): Promise<RestoreOutcome> {
   }
 
   try {
-    const customerInfo = await Purchases.restorePurchases();
-    const entitlement = extractEntitlementFromCustomerInfo(customerInfo);
-    await writeProCache(entitlement);
+    const restoredInfo = await Purchases.restorePurchases();
+    const entitlement = await refreshEntitlementAfterTransaction(restoredInfo);
 
     return {
       restored: entitlement.isPro,
@@ -512,6 +562,14 @@ export async function restorePurchases(): Promise<RestoreOutcome> {
     };
   } catch (error) {
     const cached = await getCachedProState();
+    if (isUserCancelledError(error)) {
+      return {
+        restored: false,
+        cancelled: true,
+        entitlement: cached,
+      };
+    }
+
     return {
       restored: false,
       entitlement: cached,

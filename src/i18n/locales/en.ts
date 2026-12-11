@@ -302,7 +302,7 @@ export const en: Translations = {
         body: 'Nullday Pro upgrades, auto-renewable subscriptions, and Restore Purchases are processed via Apple App Store / StoreKit and RevenueCat entitlement verification.',
         bullets: [
           'Payment cards and billing details are handled strictly by Apple and are never accessible to the developer.',
-          'RevenueCat processes anonymous app user IDs and store receipts solely to verify active pro_access entitlements.',
+          'RevenueCat processes anonymous app user IDs and store receipts solely to verify active nullday_bill_sub_tracker_pro entitlements.',
           'Auto-renewable subscriptions renew automatically unless canceled at least 24 hours before the end of the current period in iOS Settings > Apple ID > Subscriptions.',
         ],
       },

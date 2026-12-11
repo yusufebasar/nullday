@@ -297,7 +297,7 @@ export const es: Translations = {
         body: 'Las mejoras a Nullday Pro y la restauración de compras se procesan a través de Apple App Store / StoreKit y la verificación de derechos de RevenueCat.',
         bullets: [
           'El desarrollador nunca accede a tu tarjeta ni a tus datos de facturación.',
-          'RevenueCat usa un identificador anónimo únicamente para verificar tu acceso pro_access.',
+          'RevenueCat usa un identificador anónimo únicamente para verificar tu acceso nullday_bill_sub_tracker_pro.',
         ],
       },
       {

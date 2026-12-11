@@ -301,7 +301,7 @@ export const tr: Translations = {
         body: 'Nullday Pro yükseltmeleri, otomatik yenilenen abonelikler ve satın alma geri yükleme (Restore Purchases) işlemleri Apple App Store / StoreKit ve RevenueCat yetki doğrulama altyapısı üzerinden yürütülür.',
         bullets: [
           'Kredi kartı, fatura adresi ve ödeme kimlik doğrulama bilgileriniz geliştirici tarafından toplanmaz, görülmez ve saklanmaz.',
-          'RevenueCat, yalnızca anonim bir uygulama kullanıcı kimliği üzerinden abonelik makbuzu ve Pro yetkisi (pro_access) doğrulaması yapar.',
+          'RevenueCat, yalnızca anonim bir uygulama kullanıcı kimliği üzerinden abonelik makbuzu ve Pro yetkisi (nullday_bill_sub_tracker_pro) doğrulaması yapar.',
           'Otomatik yenilenen abonelikler, mevcut dönem bitiminden en az 24 saat önce iOS Ayarlar > Apple ID > Abonelikler bölümünden iptal edilmediği sürece otomatik olarak yenilenir.',
         ],
       },

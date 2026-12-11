@@ -295,7 +295,7 @@ export const fr: Translations = {
       },
       {
         title: '3. Achats intégrés et RevenueCat',
-        body: 'Les achats Nullday Pro et leur restauration sont gérés par Apple App Store / StoreKit et vérifiés via RevenueCat (droit pro_access). Vos données bancaires ne sont jamais visibles par le développeur.',
+        body: 'Les achats Nullday Pro et leur restauration sont gérés par Apple App Store / StoreKit et vérifiés via RevenueCat (droit nullday_bill_sub_tracker_pro). Vos données bancaires ne sont jamais visibles par le développeur.',
       },
       {
         title: '4. Suppression et contrôle',

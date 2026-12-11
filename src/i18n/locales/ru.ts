@@ -295,7 +295,7 @@ export const ru: Translations = {
       },
       {
         title: '3. Покупки в приложении и RevenueCat',
-        body: 'Покупки Nullday Pro и восстановление обрабатываются через Apple App Store / StoreKit и RevenueCat (доступ pro_access). Разработчик не имеет доступа к платёжным данным.',
+        body: 'Покупки Nullday Pro и восстановление обрабатываются через Apple App Store / StoreKit и RevenueCat (доступ nullday_bill_sub_tracker_pro). Разработчик не имеет доступа к платёжным данным.',
       },
       {
         title: '4. Удаление и контроль',

@@ -157,9 +157,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     setIsRestoring(true);
     try {
       const outcome = await restorePurchases();
-      onEntitlementChange(outcome.entitlement);
+      if (outcome.cancelled) {
+        return;
+      }
 
-      if (outcome.restored) {
+      if (outcome.restored && outcome.entitlement.isPro) {
+        onEntitlementChange(outcome.entitlement);
         Alert.alert(
           t.settings.restoreSuccessTitle,
           t.settings.restoreSuccessMessage
@@ -167,6 +170,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       } else if (outcome.errorMessage) {
         Alert.alert(t.settings.restoreFailedTitle, outcome.errorMessage);
       } else {
+        onEntitlementChange(outcome.entitlement);
         Alert.alert(t.settings.restoreNoneTitle, t.settings.restoreNoneMessage);
       }
     } finally {

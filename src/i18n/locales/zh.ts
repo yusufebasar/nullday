@@ -271,7 +271,7 @@ export const zh: Translations = {
       },
       {
         title: '3. 应用内购买与 RevenueCat',
-        body: 'Nullday Pro 订阅和恢复购买通过 Apple App Store / StoreKit 及 RevenueCat 权限验证（pro_access）处理，开发者无法获取您的支付卡信息。',
+        body: 'Nullday Pro 订阅和恢复购买通过 Apple App Store / StoreKit 及 RevenueCat 权限验证（nullday_bill_sub_tracker_pro）处理，开发者无法获取您的支付卡信息。',
       },
       {
         title: '4. 数据删除与完全掌控',

@@ -293,7 +293,7 @@ export const hi: Translations = {
       },
       {
         title: '3. इन-ऐप खरीदारी और RevenueCat',
-        body: 'Nullday Pro खरीद और रीस्टोर Apple App Store / StoreKit तथा RevenueCat अधिकार सत्यापन (pro_access) द्वारा संसाधित होते हैं। डेवलपर आपके भुगतान कार्ड की जानकारी नहीं देख सकता।',
+        body: 'Nullday Pro खरीद और रीस्टोर Apple App Store / StoreKit तथा RevenueCat अधिकार सत्यापन (nullday_bill_sub_tracker_pro) द्वारा संसाधित होते हैं। डेवलपर आपके भुगतान कार्ड की जानकारी नहीं देख सकता।',
       },
       {
         title: '4. डेटा हटाना और नियंत्रण',

@@ -294,7 +294,7 @@ export const de: Translations = {
       },
       {
         title: '3. In-App-Käufe & RevenueCat',
-        body: 'Nullday Pro-Käufe und Wiederherstellungen laufen über Apple App Store / StoreKit und RevenueCat zur anonymen Berechtigungsprüfung (pro_access). Zahlungsdaten sind für den Entwickler nie einsehbar.',
+        body: 'Nullday Pro-Käufe und Wiederherstellungen laufen über Apple App Store / StoreKit und RevenueCat zur anonymen Berechtigungsprüfung (nullday_bill_sub_tracker_pro). Zahlungsdaten sind für den Entwickler nie einsehbar.',
       },
       {
         title: '4. Löschung & volle Kontrolle',

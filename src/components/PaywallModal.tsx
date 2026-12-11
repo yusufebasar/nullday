@@ -248,6 +248,10 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
 
     try {
       const outcome = await restorePurchases();
+      if (outcome.cancelled) {
+        return;
+      }
+
       if (outcome.restored && outcome.entitlement.isPro) {
         onEntitlementChange(outcome.entitlement);
         onClose();
@@ -258,6 +262,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
         setIsError(true);
         setStatusMessage(outcome.errorMessage);
       } else {
+        onEntitlementChange(outcome.entitlement);
         setIsError(false);
         setStatusMessage(t.paywall.restoreNoneFound);
       }

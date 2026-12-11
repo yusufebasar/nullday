@@ -295,7 +295,7 @@ export const it: Translations = {
       },
       {
         title: '3. Acquisti in-app e RevenueCat',
-        body: 'Gli acquisti Nullday Pro e il ripristino passano da Apple App Store / StoreKit e verifica RevenueCat (pro_access). Lo sviluppatore non accede mai ai tuoi dati di pagamento.',
+        body: 'Gli acquisti Nullday Pro e il ripristino passano da Apple App Store / StoreKit e verifica RevenueCat (nullday_bill_sub_tracker_pro). Lo sviluppatore non accede mai ai tuoi dati di pagamento.',
       },
       {
         title: '4. Eliminazione dei dati',

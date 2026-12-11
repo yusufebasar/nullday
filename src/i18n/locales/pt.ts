@@ -295,7 +295,7 @@ export const pt: Translations = {
       },
       {
         title: '3. Compras no app e RevenueCat',
-        body: 'As assinaturas Nullday Pro e restaurações são processadas pela Apple App Store / StoreKit com verificação via RevenueCat (pro_access). O desenvolvedor nunca vê seus dados de pagamento.',
+        body: 'As assinaturas Nullday Pro e restaurações são processadas pela Apple App Store / StoreKit com verificação via RevenueCat (nullday_bill_sub_tracker_pro). O desenvolvedor nunca vê seus dados de pagamento.',
       },
       {
         title: '4. Exclusão e controle',

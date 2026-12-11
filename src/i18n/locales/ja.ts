@@ -291,7 +291,7 @@ export const ja: Translations = {
       },
       {
         title: '3. アプリ内課金とRevenueCat',
-        body: 'Nullday Proの購入と復元はApple App Store / StoreKitおよびRevenueCatの権限検証（pro_access）を通じて安全に処理されます。開発者が支払い情報にアクセスすることはありません。',
+        body: 'Nullday Proの購入と復元はApple App Store / StoreKitおよびRevenueCatの権限検証（nullday_bill_sub_tracker_pro）を通じて安全に処理されます。開発者が支払い情報にアクセスすることはありません。',
       },
       {
         title: '4. データの削除',

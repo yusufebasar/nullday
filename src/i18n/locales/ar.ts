@@ -291,7 +291,7 @@ export const ar: Translations = {
       },
       {
         title: '3. المشتريات داخل التطبيق و RevenueCat',
-        body: 'تتم عمليات شراء Nullday Pro والاستعادة عبر Apple App Store / StoreKit والتحقق من الصلاحية عبر RevenueCat (pro_access) دون اطلاع المطور على بيانات بطاقتك.',
+        body: 'تتم عمليات شراء Nullday Pro والاستعادة عبر Apple App Store / StoreKit والتحقق من الصلاحية عبر RevenueCat (nullday_bill_sub_tracker_pro) دون اطلاع المطور على بيانات بطاقتك.',
       },
       {
         title: '4. الحذف والتحكم الكامل',

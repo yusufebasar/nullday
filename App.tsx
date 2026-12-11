@@ -133,6 +133,10 @@ function AppContent() {
             (updated) => {
               if (isMounted) {
                 setEntitlement(updated);
+                if (updated.isPro) {
+                  setPaywallLimitReached(false);
+                  setIsPaywallVisible(false);
+                }
               }
             }
           );
@@ -240,6 +244,7 @@ function AppContent() {
       setEntitlement(nextEntitlement);
       if (nextEntitlement.isPro) {
         setPaywallLimitReached(false);
+        setIsPaywallVisible(false);
       }
     },
     []
