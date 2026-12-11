@@ -17,18 +17,23 @@ import {
 import { useI18n } from '../i18n/I18nContext';
 import {
   BillingCycle,
-  DEFAULT_CURRENCY,
   POPULAR_TEMPLATES,
   REMIND_DAYS_OPTIONS,
   Subscription,
   SubscriptionTemplate,
 } from '../types/subscription';
 import { getNextBillingDate } from '../utils/billing';
+import {
+  getDefaultCurrencySymbol,
+  SUPPORTED_CURRENCIES,
+} from '../utils/currency';
 import { CalendarDatePickerModal } from './CalendarDatePickerModal';
 
 export interface SubscriptionFormModalProps {
   visible: boolean;
   initialSubscription: Subscription | null;
+  defaultCurrency?: string;
+  onDefaultCurrencyChange?: (currency: string) => void;
   onClose: () => void;
   onSave: (subscription: Subscription) => Promise<void> | void;
   onDelete?: (id: string) => Promise<void> | void;
@@ -49,8 +54,6 @@ const COLORS = {
   textMuted: '#64748B',
   textOnAccent: '#071412',
 } as const;
-
-const CURRENCY_OPTIONS = ['₺', '$', '€', '£'] as const;
 
 const ACCENT_PALETTE = [
   '#2EF2C5',
@@ -100,17 +103,21 @@ function createSubscriptionId(): string {
 export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
   visible,
   initialSubscription,
+  defaultCurrency,
+  onDefaultCurrencyChange,
   onClose,
   onSave,
   onDelete,
 }) => {
   const { t, formatText, formatDate, isRTL } = useI18n();
   const isEditing = initialSubscription !== null;
+  const resolvedDefaultCurrency = defaultCurrency || getDefaultCurrencySymbol();
 
   const [name, setName] = useState('');
   const [category, setCategory] = useState(t.categories.entertainment);
   const [amountInput, setAmountInput] = useState('');
-  const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
+  const [currency, setCurrency] = useState<string>(resolvedDefaultCurrency);
+  const [didSelectCurrency, setDidSelectCurrency] = useState(false);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [nextBillingDate, setNextBillingDate] = useState<string>(() =>
     getNextBillingDate(getLocalTodayIso(), 'monthly')
@@ -137,6 +144,7 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
     setErrorMessage(null);
     setIsSaving(false);
     setIsDatePickerVisible(false);
+    setDidSelectCurrency(false);
 
     if (initialSubscription) {
       const candidateDate = initialSubscription.nextBillingDate.slice(0, 10);
@@ -149,7 +157,7 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
       setName(initialSubscription.name);
       setCategory(initialSubscription.category);
       setAmountInput(String(initialSubscription.amount));
-      setCurrency(initialSubscription.currency || DEFAULT_CURRENCY);
+      setCurrency(initialSubscription.currency || resolvedDefaultCurrency);
       setBillingCycle(initialSubscription.billingCycle);
       setNextBillingDate(formattedInitialDate);
       setRemindDaysBefore(initialSubscription.remindDaysBefore);
@@ -161,14 +169,19 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
       setName('');
       setCategory(t.categories.entertainment);
       setAmountInput('');
-      setCurrency(DEFAULT_CURRENCY);
+      setCurrency(resolvedDefaultCurrency);
       setBillingCycle('monthly');
       setNextBillingDate(defaultNextDate);
       setRemindDaysBefore(3);
       setIsActive(true);
       setAccentColor(ACCENT_PALETTE[0]);
     }
-  }, [visible, initialSubscription, t.categories.entertainment]);
+  }, [
+    visible,
+    initialSubscription,
+    resolvedDefaultCurrency,
+    t.categories.entertainment,
+  ]);
 
   const handleApplyTemplate = (template: SubscriptionTemplate) => {
     setName(template.name);
@@ -243,6 +256,9 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
     setIsSaving(true);
     try {
       await onSave(subscription);
+      if (didSelectCurrency) {
+        onDefaultCurrencyChange?.(currency);
+      }
     } finally {
       setIsSaving(false);
     }
@@ -386,12 +402,18 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
                   style={[styles.input, styles.amountInput]}
                 />
                 <View style={styles.currencyRow}>
-                  {CURRENCY_OPTIONS.map((symbol) => {
-                    const selected = currency === symbol;
+                  {SUPPORTED_CURRENCIES.map((option) => {
+                    const selected = currency === option.symbol;
                     return (
                       <Pressable
-                        key={symbol}
-                        onPress={() => setCurrency(symbol)}
+                        key={option.code}
+                        onPress={() => {
+                          setCurrency(option.symbol);
+                          setDidSelectCurrency(true);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={option.code}
+                        accessibilityState={{ selected }}
                         style={[
                           styles.currencyChip,
                           selected && styles.chipSelected,
@@ -403,7 +425,7 @@ export const SubscriptionFormModal: React.FC<SubscriptionFormModalProps> = ({
                             selected && styles.chipTextSelected,
                           ]}
                         >
-                          {symbol}
+                          {option.symbol}
                         </Text>
                       </Pressable>
                     );

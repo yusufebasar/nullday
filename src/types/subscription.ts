@@ -2,7 +2,7 @@ import { CategoryKey } from '../i18n/types';
 
 export type BillingCycle = 'weekly' | 'monthly' | 'yearly';
 
-export const DEFAULT_CURRENCY = '₺';
+export const DEFAULT_CURRENCY = '$';
 
 export const REMIND_DAYS_OPTIONS = [1, 3, 7] as const;
 
@@ -11,7 +11,7 @@ export interface Subscription {
   name: string;
   category: string;
   amount: number;
-  /** Currency symbol (defaults to '₺'). */
+  /** Currency symbol (defaults to resolved device/user currency, falling back to '$'). */
   currency: string;
   billingCycle: BillingCycle;
   /** ISO 8601 date string (YYYY-MM-DD or full ISO timestamp). */

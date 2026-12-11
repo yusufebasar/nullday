@@ -1,5 +1,6 @@
 import { getCurrentLanguage, getIntlLocale } from '../i18n';
-import { BillingCycle, DEFAULT_CURRENCY } from '../types/subscription';
+import { BillingCycle } from '../types/subscription';
+import { getDefaultCurrencySymbol } from './currency';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const DATE_ONLY_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -169,11 +170,11 @@ export function getMonthlyEquivalent(
 
 /**
  * Formats a numeric amount with thousand separators, two decimal places,
- * and the specified currency symbol (defaults to '₺').
+ * and the specified currency symbol (defaults to the resolved app currency).
  */
 export function formatCurrency(
   amount: number,
-  currency: string = DEFAULT_CURRENCY,
+  currency: string = getDefaultCurrencySymbol(),
   locale?: string
 ): string {
   const safeAmount = Number.isFinite(amount) ? amount : 0;

@@ -1,11 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import {
-  BillingCycle,
-  DEFAULT_CURRENCY,
-  Subscription,
-} from '../types/subscription';
+import { BillingCycle, Subscription } from '../types/subscription';
 import { getNextBillingDate } from '../utils/billing';
+import { getDefaultCurrencySymbol } from '../utils/currency';
 
 export const STORAGE_KEY = '@renewo_subscriptions_v1';
 export const FREE_SUBSCRIPTION_LIMIT = 5;
@@ -96,7 +93,7 @@ function normalizeSubscription(raw: unknown): Subscription | null {
     currency:
       typeof record.currency === 'string' && record.currency.trim().length > 0
         ? record.currency
-        : DEFAULT_CURRENCY,
+        : getDefaultCurrencySymbol(),
     billingCycle: isValidBillingCycle(record.billingCycle)
       ? record.billingCycle
       : 'monthly',
@@ -119,7 +116,7 @@ function sanitizeSubscriptionItem(item: Subscription): Subscription {
     currency:
       typeof item.currency === 'string' && item.currency.trim().length > 0
         ? item.currency
-        : DEFAULT_CURRENCY,
+        : getDefaultCurrencySymbol(),
     billingCycle: isValidBillingCycle(item.billingCycle)
       ? item.billingCycle
       : 'monthly',

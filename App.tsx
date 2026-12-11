@@ -38,6 +38,12 @@ import {
   upsertSubscription,
 } from './src/storage/subscriptionStorage';
 import { Subscription } from './src/types/subscription';
+import {
+  getCurrencySymbol,
+  getDefaultCurrencySymbol,
+  loadSavedCurrencyPreference,
+  saveCurrencyPreference,
+} from './src/utils/currency';
 
 type TabKey = 'home' | 'subscriptions' | 'settings';
 
@@ -64,6 +70,9 @@ function AppContent() {
 
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [defaultCurrency, setDefaultCurrency] = useState<string>(() =>
+    getDefaultCurrencySymbol()
+  );
   const [entitlement, setEntitlement] =
     useState<ProEntitlementState>(INITIAL_ENTITLEMENT);
   const [isHydrating, setIsHydrating] = useState(true);
@@ -114,15 +123,18 @@ function AppContent() {
 
     async function bootstrap() {
       try {
-        const [loadedSubscriptions, cachedPro] = await Promise.all([
-          loadSubscriptions(),
-          getCachedProState(),
-        ]);
+        const [resolvedCurrencyCode, loadedSubscriptions, cachedPro] =
+          await Promise.all([
+            loadSavedCurrencyPreference(),
+            loadSubscriptions(),
+            getCachedProState(),
+          ]);
 
         if (!isMounted) {
           return;
         }
 
+        setDefaultCurrency(getCurrencySymbol(resolvedCurrencyCode));
         setSubscriptions(loadedSubscriptions);
         setEntitlement(cachedPro);
         setIsHydrating(false);
@@ -250,6 +262,12 @@ function AppContent() {
     []
   );
 
+  const handleDefaultCurrencyChange = useCallback((currency: string) => {
+    void saveCurrencyPreference(currency).then((savedCode) => {
+      setDefaultCurrency(getCurrencySymbol(savedCode));
+    });
+  }, []);
+
   if (isHydrating || !isLanguageLoaded) {
     return (
       <SafeAreaView style={styles.loadingScreen}>
@@ -269,6 +287,7 @@ function AppContent() {
           <HomeScreen
             subscriptions={subscriptions}
             isPro={isPro}
+            defaultCurrency={defaultCurrency}
             onAdvanceCycle={handleAdvanceCycle}
             onSelectSubscription={handleOpenEditModal}
             onOpenPaywall={handleOpenUpgradePaywall}
@@ -344,6 +363,8 @@ function AppContent() {
       <SubscriptionFormModal
         visible={isFormVisible}
         initialSubscription={editingSubscription}
+        defaultCurrency={defaultCurrency}
+        onDefaultCurrencyChange={handleDefaultCurrencyChange}
         onClose={handleCloseFormModal}
         onSave={handleSaveSubscription}
         onDelete={handleDeleteSubscription}

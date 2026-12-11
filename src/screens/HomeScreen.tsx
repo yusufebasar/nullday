@@ -10,16 +10,18 @@ import {
 
 import { useI18n } from '../i18n/I18nContext';
 import { advanceToNextCycle } from '../storage/subscriptionStorage';
-import { DEFAULT_CURRENCY, Subscription } from '../types/subscription';
+import { Subscription } from '../types/subscription';
 import {
   formatCurrency,
   getDaysUntilBilling,
   getMonthlyEquivalent,
 } from '../utils/billing';
+import { getDefaultCurrencySymbol } from '../utils/currency';
 
 export interface HomeScreenProps {
   subscriptions: Subscription[];
   isPro?: boolean;
+  defaultCurrency?: string;
   onSubscriptionsChange?: (updated: Subscription[]) => void;
   onAdvanceCycle?: (id: string) => Promise<void> | void;
   onSelectSubscription?: (subscription: Subscription) => void;
@@ -54,6 +56,7 @@ const COLORS = {
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   subscriptions,
   isPro = false,
+  defaultCurrency,
   onSubscriptionsChange,
   onAdvanceCycle,
   onSelectSubscription,
@@ -94,8 +97,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   );
 
   const primaryCurrency = useMemo(
-    () => activeSubscriptions[0]?.currency || DEFAULT_CURRENCY,
-    [activeSubscriptions]
+    () =>
+      activeSubscriptions[0]?.currency ||
+      defaultCurrency ||
+      getDefaultCurrencySymbol(),
+    [activeSubscriptions, defaultCurrency]
   );
 
   const monthlyTotal = useMemo(
